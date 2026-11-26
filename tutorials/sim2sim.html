@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>教程 · Sim2Sim 验证 · Anchor 1 文档</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png" />
+<link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn" id="menu-toggle" aria-label="菜单">☰</button>
+  <a class="brand" href="../index.html">
+    <img id="logo-light" src="../assets/logo-black-small.png" alt="ARCHON" />
+    <img id="logo-dark" src="../assets/logo-white.png" alt="ARCHON" />
+    <span class="doc-tag">Anchor 1 Docs</span>
+  </a>
+  <div class="spacer"></div>
+  <a class="navlink" href="https://github.com/your-org/anchor-whole-body-manipulation" target="_blank" rel="noopener">GitHub</a>
+  <a class="navlink" href="https://huggingface.co/your-org/anchor-1" target="_blank" rel="noopener">🤗 Hugging Face</a>
+  <a class="navlink" href="https://arxiv.org/abs/2611.00193" target="_blank" rel="noopener">Paper</a>
+  <button class="icon-btn" id="theme-toggle" aria-label="切换主题">🌙</button>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="side-title">Anchor 1 · Whole-Body Manipulation</div>
+    <h4>Getting Started</h4>
+    <a href="../index.html">首页 · 模型架构</a>
+    <a href="../model-card.html">Model Card 模卡</a>
+    <a href="../installation.html">Installation 安装指南</a>
+    <a href="../checkpoints.html">Downloading Checkpoints 模型下载</a>
+    <a href="../quickstart.html">Quick Start</a>
+    <h4>Tutorials 教程</h4>
+    <a href="sim2sim.html" class="active">Sim2Sim 验证</a>
+    <a href="#model-select" class="sub">模型与架构选择</a>
+    <a href="#input-modes" class="sub">三种控制输入模式</a>
+    <a href="#modes" class="sub">坐标与反馈组合规则</a>
+    <a href="#replay" class="sub">离线轨迹重放</a>
+    <a href="#offline" class="sub">offline 模式（生产回放）</a>
+    <a href="#planner" class="sub">planner 模式（MotionBricks）</a>
+    <a href="#isaac" class="sub">Isaac Sim 5.1 后端</a>
+    <a href="#live" class="sub">实时遥操闭环</a>
+    <a href="#lerobot-export" class="sub">Sim2Sim 导出 LeRobot</a>
+    <a href="teleop-data.html">遥操与数据</a>
+    <a href="real-robot.html">真机部署</a>
+  </nav>
+
+  <main class="content">
+    <h1>教程 · Sim2Sim 验证</h1>
+    <p class="subtitle">上真机之前，在仿真中逐级验证。当前部署与数采版本为 <b>v0 内测版</b>：控制输入有 <b>teleop / offline / planner</b> 三种模式，物理后端可选 <b>MuJoCo 3.14.0</b>（默认）或 <b>Isaac Sim 5.1</b>。上真机的固定顺序为：<b>自动化 sim2sim → 真实宇树手柄操作仿真 → 真机</b>。技术报告 Sec. S3 提示存在仿真器间差异——关键结论应跨仿真器复核（两者使用同一套 C++ 推理、FK、观测与 PD 参数，PhysX 与 MuJoCo 的接触求解不同，轨迹不要求逐点相等）。</p>
+
+    <h2 id="model-select">0. 模型与架构选择（所有入口共用）</h2>
+    <p><code>deploy/deploy.sh</code>、<code>scripts/teleop.py start</code> 和 <code>scripts/sim2sim.py</code> 共享同一组选模参数：</p>
+    <table>
+      <tr><th>参数</th><th>含义</th></tr>
+      <tr><td><code>--checkpoint PATH</code></td><td>模型前缀（不含 <code>_encoder.onnx</code> / <code>_decoder.onnx</code> 后缀），或包含 <code>encoder.onnx</code> + <code>decoder.onnx</code> 的目录；两者必须属于同一次导出</td></tr>
+      <tr><td><code>--obs-config PATH</code></td><td>配套部署 YAML；默认取模型旁的 <code>observation_config.yaml</code>。显式提供但缺失会直接报错，无回退</td></tr>
+      <tr><td><code>--obs-architecture auto|legacy|feedback</code></td><td>校验 YAML 的架构合同；<code>auto</code> 按 YAML 合同执行。只做校验，不转换权重</td></tr>
+      <tr><td><code>--error-source reference|reconstructed</code></td><td><b>仅 feedback 模型</b>；默认取 YAML（anchor1_g1 为 <code>reconstructed</code>）。legacy 没有此开关，传入会被拒绝</td></tr>
+    </table>
+
+    <h3>双模型发布候选（2026-11-12）</h3>
+    <table>
+      <tr><th>发布候选 ID</th><th>权重来源</th><th>观察量版本</th><th>部署架构</th><th>反馈来源选择</th></tr>
+      <tr><td><code>anchor_0</code></td><td>旧模型 <code>policy/latest/model_step_059000</code>（59,000 步）</td><td>v5</td><td><code>legacy</code>：encoder 327 → token 64，decoder 994 → action 29</td><td>旧固定路径，<b>没有 <code>--error-source</code> 开关</b></td></tr>
+      <tr><td><code>anchor1</code></td><td>test160 <code>model_step_077000</code></td><td>v6</td><td><code>feedback</code>：encoder 327 → token 64，decoder 1319 → action 29</td><td><code>reconstructed</code>（默认）或 <code>reference</code></td></tr>
+    </table>
+    <ul>
+      <li>未指定 <code>--checkpoint</code> 时默认仍是<b>历史基线 <code>policy/anchor1_g1/model_step_059000</code></b>（历史测试编号 test134，feedback 1319D）；本轮候选通过显式 <code>--checkpoint</code> 验证，尚未替换默认模型；</li>
+      <li>公开接口已统一更名为 <code>anchor_*</code>（如离线二进制 <code>anchor_offline_policy</code>，旧名 <code>s0_offline_policy</code>）；ONNX 容器与元数据 SHA 因此更新，<b>计算图、权重张量与原生数值 fixture 未变</b>，旧新合同 / 缓存不能混用；</li>
+      <li><code>reconstructed / reference</code> 是 <b>anchor1 的反馈目标来源</b>，不是 planner / teleop / offline 的输入来源——两者都需要有效的运动输入；anchor_0 的 994D decoder 没有追加 sparse324 与 source1，改 YAML 无法获得该切换能力；</li>
+      <li>分发时两套候选需分别领取匹配的模型与 YAML（anchor1 还需配套合同与原生 fixture）；anchor1 已通过原生 fixture 数值校验，anchor_0 未找到原始训练 fixture，只验证了 C++ / Python 推理一致性及闭环回放；</li>
+      <li>各候选导出与论文评测 checkpoint 的精确对应关系<b>尚未确认</b>，不能仅凭模型名称宣称复现论文结果。</li>
+    </ul>
+
+    <h2 id="input-modes">1. 三种控制输入模式</h2>
+    <p>三种输入共用同一启动器（<code>teleop.py</code>）、生产 C++ 控制器、准备站立 / 归站 / 停止流程与 MuJoCo / Isaac DDS 接口：</p>
+    <table>
+      <tr><th>控制输入来源</th><th>当前实现</th><th>验证范围</th></tr>
+      <tr><td><code>teleop</code>（默认模式）</td><td>Pico / PNL → H′ → 五点参考</td><td>既有穿戴记录见 <a href="#live">实时遥操闭环</a>；不替代新候选的实时头显测试</td></tr>
+      <tr><td><code>offline</code></td><td><code>--controller-mode offline --motion-file PATH</code>，读取 50 Hz H′ NPZ；另保留 <code>scripts/sim2sim.py</code> 逐拍验证入口</td><td>共用生产准备 / 归站流程，见 <a href="#offline">offline 模式</a></td></tr>
+      <tr><td><code>planner</code></td><td>MotionBricks → FK 五点参考；<code>--controller-mode planner</code>，支持 sim / real 入口</td><td>自动化仿真与硬件验收分别记录，见 <a href="#planner">planner 模式</a></td></tr>
+    </table>
+    <div class="admonition warning">
+      <div class="adm-title">⚠️ 上真机固定顺序</div>
+      <p><b>自动化 sim2sim → 真实宇树手柄操作仿真 → 真机</b>。前两项和目标机数值验收完成后，真机使用同一入口，将 <code>--mode sim</code> 换成 <code>--mode real --interface ROBOT_IFACE</code>（真机默认 relocate）。<b>当前硬件完成记录仅适用于历史 test134</b>；planner / offline 的新候选真机尚未启动，按键流程测试也不能代替动作稳定性验收。</p>
+    </div>
+
+    <h2 id="modes">2. 坐标（frame）与反馈来源组合规则</h2>
+    <p>公共启动入口的坐标默认值：</p>
+    <table>
+      <tr><th>入口</th><th>默认 frame</th><th>global 的定位来源</th></tr>
+      <tr><td><code>sim2sim.py</code> / <code>teleop.py --mode sim</code>（sim / sim-rt）</td><td><b>global</b></td><td>仿真器负责发布机器人 root 定位（Isaac 直接使用实际 pelvis 世界位置；生产 MuJoCo bridge 发布该状态）</td></tr>
+      <tr><td><code>teleop.py --mode real</code>（真机）</td><td><b>relocate</b></td><td>必须另行提供 root 定位注入，见 <a href="real-robot.html#global-real">真机部署 · 真机接入 global 模式</a></td></tr>
+    </table>
+    <ul>
+      <li>参数名为 <code>--frame</code> 或 <code>--sparse-reference-frame</code>；<b><code>relocate</code> 即之前称为 reanchor / relocated 的模式</b>；默认值均可显式覆盖；</li>
+      <li>坐标模式与反馈来源（reference / reconstructed）是<b>独立选项</b>——<b>接口支持某个组合，不表示该组合已经通过运动稳定性验收</b>（反例见下方 2026-11-12 矩阵中 MuJoCo 的 anchor1 + global + reference）；</li>
+      <li>离线窗口为 <code>[k-1, k, k+1, k+2, k+3]</code>；实时窗口是五帧因果队列，二者时序不混淆；</li>
+      <li>数值门限：C++ / Python ORT 误差 ≤ <code>1e-4</code>，token 逐位一致；CPU 闭环通过不代表 GPU / DDS / 真机已验收；</li>
+      <li>relocate 会随机器人重定位参考，<b>不能把它较小的跟踪误差解释为更好的全局轨迹跟随</b>。</li>
+    </ul>
+
+    <h2 id="replay">3. 离线轨迹重放（sim2sim.py，MuJoCo 默认）</h2>
+    <p>离线重放是<strong>开环验证</strong>：把录制好的 H′ 稀疏参考序列逐帧喂给控制器执行并统计跟踪误差，回答「模型、观测配置、仿真链路是否全部正确」。Anchor 1 的输入是 H′₅（骨盆 + 双腕 + 双踝 5 个目标位姿），<b>不需要在线重定向</b>。完成 <code>setup.sh</code> 后，带验证轨迹的发布包可直接执行：</p>
+
+    <pre><code>./run.sh scripts/sim2sim.py validation/hprime.npz --output reports/runs/local_check
+./run.sh scripts/render_replay.py reports/runs/local_check/trace.npz \
+  --output reports/runs/local_check/replay.mp4</code></pre>
+
+    <ul>
+      <li>输出目录必须是<b>新目录</b>；重跑换名，渲染也选择新输出文件；</li>
+      <li>检查 <code>acceptance.json</code>（模型、source/frame、物理与推理频率、数值对照、完成拍数）；视频只用于观察，不替代数值验收；</li>
+      <li>实时窗口：加 <code>--viewer</code>（50 Hz 限速显示；提前关窗 = 本次验收未完成）；</li>
+      <li>GPU 后端：完成 GPU 生产构建后加 <code>--backend tensorrt</code>；</li>
+      <li><code>--seconds N</code> 控制回放时长，默认附 2 秒初始姿态准备；</li>
+      <li><code>sim2sim.py</code> 启动本目录编译的 <code>anchor_offline_policy</code>（旧名 <code>s0_offline_policy</code>），复用生产 FK、sparse324、raw930 历史、1319D 反馈 decoder、关节映射与 PD 参数；该离线适配器没有 DDS 发布器，不可能向真机发控制命令。</li>
+    </ul>
+
+    <h3>默认动作与候选复现</h3>
+    <p>当前默认片段为 <b>Pico <code>467934a8f194d951980b</code></b>（<code>data/offline/pico/467934a8f194d951980b/hprime.npz</code>，<b>646 帧 / 50 Hz / 12.92 秒</b>）：使用原始 <code>mocap.bin</code> 的 447 个完整帧和真实时间戳，先将 Unity 左手坐标转换为 OpenXR 右手坐标，再经 SMPL FK → SOMA v6 H′ → VR-5 转换，并按设备脚部接触修正地面和整体平移。旧 LAFAN1 <code>dance1_subject2</code> 本地保留，可通过 <code>--motion-file</code> 或位置参数显式选择，<b>已不再是默认资源</b>。动作及 <code>provenance.json</code> 由资源包单独提供（SHA 记录在 <code>config/runtime_resources.json</code>），不提交 Git。</p>
+    <pre><code># 旧模型候选 anchor_0：无 --error-source；省略 track 使用默认 Pico 短动作
+./run.sh scripts/sim2sim.py \
+  --checkpoint reports/dual_model_release_20261112/anchor_0/model_step_059000 \
+  --obs-architecture legacy --frame global --output reports/anchor_0_compact
+
+# 新模型候选 anchor1：可切换 reference / reconstructed、global / relocate
+./run.sh scripts/sim2sim.py \
+  --checkpoint reports/dual_model_release_20261112/anchor1/model_step_077000 \
+  --error-source reconstructed --frame global --output reports/anchor1_compact
+# Isaac 同样使用以上参数，再加 --simulator isaacsim</code></pre>
+    <div class="admonition tip">
+      <div class="adm-title">💡 2026-11-13 默认短动作验收（anchor1 / MuJoCo / global / reconstructed）</div>
+      <p>全片回放完成：五点位置误差均值 / P95 为 <b>5.59 / 7.35 cm</b>，机器人根节点 XY 跨度约 <b>0.30 × 0.96 m</b>（该跨度不包含四肢伸展和安全余量）。同一短动作的 anchor_0（global / relocate）及 anchor1（两坐标 × 两反馈）共 <b>6 个组合</b>均完成 MuJoCo 全片回放及 C++ / Python ORT 数值对照。<b>新短动作尚未进行 Isaac Sim 或真机验证。</b></p>
+    </div>
+
+    <h3>2026-11-12 完整动作验收矩阵（LAFAN1 dance1_subject2，6,574 帧）</h3>
+    <p>以下为此前完整 LAFAN1 动作的结果（不是新默认短动作的结果）。MuJoCo 与 Isaac Sim 5.1 各验证 6 个组合，CPU C++ ORT 推理，物理 200 Hz、策略 50 Hz，无悬挂支撑。表中为五点位置误差 <b>均值 / P95，单位 cm</b>，含 2 秒准备阶段及完整动作：</p>
+    <table>
+      <tr><th>模型</th><th>坐标模式</th><th>反馈来源</th><th>MuJoCo</th><th>Isaac Sim</th></tr>
+      <tr><td>anchor_0</td><td>global</td><td>旧固定路径</td><td>13.35 / 28.33</td><td>12.79 / 27.23</td></tr>
+      <tr><td>anchor_0</td><td>relocate</td><td>旧固定路径</td><td>6.16 / 15.14</td><td>6.15 / 15.06</td></tr>
+      <tr><td>anchor1</td><td>global</td><td>reconstructed</td><td>9.98 / 28.66</td><td>9.50 / 26.19</td></tr>
+      <tr><td>anchor1</td><td>global</td><td>reference</td><td><b>201.61 / 464.18 ⚠️ 失稳</b></td><td>8.14 / 20.91</td></tr>
+      <tr><td>anchor1</td><td>relocate</td><td>reconstructed</td><td>5.62 / 14.45</td><td>5.54 / 14.06</td></tr>
+      <tr><td>anchor1</td><td>relocate</td><td>reference</td><td>5.60 / 14.15</td><td>5.47 / 13.67</td></tr>
+    </table>
+    <div class="admonition danger">
+      <div class="adm-title">🛑 anchor1 + global + reference 在 MuJoCo 尚未通过稳定性验收</div>
+      <p>12 个组合均完成 6,574 个动作 tick 并通过数值对照，<b>但 MuJoCo 的 anchor1 + global + reference 从动作约 33.94 秒开始连续 1 秒平均误差超过 0.5 m，末 10 秒平均误差 3.85 m</b>（重复完整回放的 18 组轨迹数组逐位一致）。同组合在 Isaac 的本次回放未出现失稳，<b>原因尚未确定——不能据此宣布双仿真全部稳定</b>。其余组合仅代表本片段、本配置下的观测结果；<code>acceptance.json</code> 的 <code>passed</code> 表示完整运行与推理数值一致，不代表所有动作都稳定。</p>
+    </div>
+
+    <h3>用自己的 Pico 录制</h3>
+    <p>输入支持一个 NPZ 或同一会话的有序原始 chunk 目录，记录使用 SMPL24 全局姿态（米制 XYZ+XYZW）。准备脚本复用与 live 相同的 SMPL FK、SOMA v6 标定、坐标变换、骨长 / 手性检查和 H′ mapper，输出 <b>50 Hz VR-5</b>（时间回退 / &gt;500 ms 间断直接失败，不合成 60 Hz 时间；重复时间去重计数）：</p>
+    <pre><code>./run.sh scripts/prepare_pico.py /path/to/recordings/wear-06/tests/SESSION/raw \
+  --output data/pico_take
+./run.sh scripts/sim2sim.py data/pico_take/hprime.npz \
+  --frame global --output reports/runs/my_cpu_run</code></pre>
+
+    <div class="admonition tip">
+      <div class="adm-title">💡 验收口径（对照技术报告）</div>
+      <p>策略 50 Hz、物理 200 Hz。参考 benchmark 成功判据：<b>腕/踝位置误差 ≤ 10 cm、姿态误差 ≤ 1 rad、其余跟踪体点 ≤ 25 cm 且全程满足</b>。Anchor 1 在 In-house 轨（15,342 条运动）的仿真全局 SR 为 88.7%（Global + reference 反馈）。仿真跟踪误差只描述当段回放，不作为训练评测成功率。</p>
+    </div>
+
+    <h2 id="offline">4. offline 模式：完整动作回放（生产控制器）</h2>
+    <p>offline 是正式控制模式：与 teleop 共用生产 C++ 控制器、准备站立、归站和停止流程，但输入改为已准备好的 50 Hz H′ NPZ——用于在<b>生产链路</b>（含 DDS、TensorRT）上验收完整动作，而不是 sim2sim.py 的逐拍 CPU 对照：</p>
+    <pre><code># 先使用仿真；省略 --motion-file 使用默认 Pico 短动作
+./run.sh scripts/teleop.py start --mode sim --controller-mode offline \
+  --checkpoint reports/dual_model_release_20261112/anchor1/model_step_077000 \
+  --motion-file data/offline/pico/467934a8f194d951980b/hprime.npz</code></pre>
+    <ul>
+      <li>启动时先完成所选 policy 的 encoder / decoder 验收与加载，文件在接管前验证；随后进入准备站立，等待 <code>READY_FOR_OFFLINE</code> 提示；</li>
+      <li><b>没有手柄也能操作</b>：点击启动控制器的终端，按 <b>A</b> 开始、<b>B</b> 结束并归站（无需回车）；再次按 A 从首帧重播，完整播放（EOF）后自动归站，B 不保留播放进度；</li>
+      <li>宇树遥控器：<b>R2 开始 / L1 归站</b>；X、Ctrl+C 或 <code>teleop.py stop</code> 才走阻尼退出，Unitree Select 保留 STOP；</li>
+      <li>MuJoCo 查看窗口本身不接收控制键——可在另一终端运行 <code>./run.sh scripts/view_sim.py</code> 查看实时仿真；</li>
+      <li>播放源不控制 START；发布器绑定本次 controller_session，新会话不会接续旧播放；</li>
+      <li>独立调试发布器（已有控制器时替代 live producer）：<code>./run.sh scripts/replay_motion.py validation/hprime.npz</code>，交互命令 <code>start / pause / rewind / status / quit</code>，同一 pose 端口只运行一个 producer。</li>
+    </ul>
+
+    <h2 id="planner">5. planner 模式：MotionBricks 行走规划</h2>
+    <p>planner 链路为 <b>MotionBricks G1 → 30 Hz 全身参考 → 50 Hz 重采样 → G1 FK 五点窗口 → 当前选定的 sparse encoder / decoder</b>，没有新增 human retarget。planner 模型生成运动参考，<code>--checkpoint</code> 选择的 Anchor encoder / decoder 负责跟踪，<b>两套权重不能互换</b>。planner 不要求 Pico 或其标定文件。</p>
+
+    <h3 id="planner-download">MotionBricks 模型下载（不随本仓库分发）</h3>
+    <div class="admonition warning">
+      <div class="adm-title">⚠️ 权重需从官方单独下载</div>
+      <p><b>MotionBricks 权重不随本仓库源码或默认资源清单分发。</b>本机已有的 <code>artifacts/planner/motionbricks/</code> 是本地准备结果，不进入 Git，也不会在 clone 后自动出现。官方项目：<a href="https://nvlabs.github.io/motionbricks/" target="_blank" rel="noopener">MotionBricks 项目页</a> · <a href="https://github.com/NVlabs/motionbricks" target="_blank" rel="noopener">GitHub 代码与预训练 G1 模型</a>。</p>
+    </div>
+    <table>
+      <tr><th>资源</th><th>官方来源</th><th>本部署是否需要</th></tr>
+      <tr><td>G1 FP32 ONNX</td><td>官方 GitHub <code>motionbricks/assets/onnx/unitree_g1/mmm_v6_g1_fp32.onnx</code>，经 Git LFS 下载</td><td><b>必需</b>；用它生成本地 TensorRT 引擎</td></tr>
+      <tr><td>G1 预训练 checkpoint</td><td><a href="https://huggingface.co/nvidia/MotionBricks/tree/main/g1" target="_blank" rel="noopener">Hugging Face nvidia/MotionBricks（g1 目录）</a>，SafeTensors 权重及配套配置</td><td>仅自行重新导出 ONNX 时需要；运行现成 ONNX 无需下载</td></tr>
+      <tr><td>locomotion 样例与 Smart Primitives</td><td>同一官方 checkout 的 <code>assets/motions/unitree_g1/locomotion/</code>、<code>assets/smart_primitives/unitree_g1/</code></td><td>生成目标姿态 sidecar 时需要；只有 checkpoint 不够</td></tr>
+    </table>
+    <p>本次验证使用官方提交 <code>54fc563aeaaf819a753d72cc9fdc6713989cdd43</code> 中的 FP32 ONNX，SHA256 <code>79258d3613988b74ab84a530352ea600bbe78a1048584f059e231e44641cea16</code>。下载官方 ONNX（部署推荐路径）：</p>
+    <pre><code>export MOTIONBRICKS_REPO="$HOME/code/motionbricks-official"
+GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/NVlabs/motionbricks.git "$MOTIONBRICKS_REPO"
+GIT_LFS_SKIP_SMUDGE=1 git -C "$MOTIONBRICKS_REPO" checkout 54fc563aeaaf819a753d72cc9fdc6713989cdd43
+git -C "$MOTIONBRICKS_REPO" lfs install --local
+git -C "$MOTIONBRICKS_REPO" lfs pull --include="motionbricks/assets/onnx/unitree_g1/mmm_v6_g1_fp32.onnx,assets/motions/unitree_g1/locomotion/**"
+mkdir -p artifacts/planner/motionbricks
+cp "$MOTIONBRICKS_REPO/motionbricks/assets/onnx/unitree_g1/mmm_v6_g1_fp32.onnx" \
+  artifacts/planner/motionbricks/mmm_v6_g1_fp32.onnx
+echo '79258d3613988b74ab84a530352ea600bbe78a1048584f059e231e44641cea16  artifacts/planner/motionbricks/mmm_v6_g1_fp32.onnx' | sha256sum --check</code></pre>
+    <p>SHA 检查应为 <code>OK</code>；若拿到的是 LFS 指针或其他版本，先修复下载再继续。每个运行模型需要以下文件<b>一起复制</b>：</p>
+    <pre><code>MODEL.onnx
+MODEL.onnx.targets.npy       # [5,4,36] float32，XYZ/XYZW/29 个硬件顺序关节角
+MODEL.onnx.locomotion.json   # 慢步条件和对称站姿</code></pre>
+
+    <h3>生成目标库与 TensorRT 部署模型</h3>
+    <pre><code># 独立 Python 环境：numpy、scipy、onnx==1.17.0、onnxruntime==1.19.2
+python deploy/scripts/export_motionbricks_g1.py \
+  --repo "$MOTIONBRICKS_REPO" --checkpoints /tmp/unused --targets-only \
+  --output artifacts/planner/motionbricks/mmm_v6_g1_fp32.onnx \
+  --slow-strafe-profile deploy/config/planner/motionbricks_slow_strafe_052000.json
+python deploy/scripts/prepare_motionbricks_tensorrt.py \
+  --input artifacts/planner/motionbricks/mmm_v6_g1_fp32.onnx \
+  --output artifacts/planner/motionbricks/mmm_v6_g1_fp32_trt.onnx</code></pre>
+    <ul>
+      <li>TensorRT <b>10.3</b>（如 Orin）还需执行 <code>prepare_motionbricks_trt103.py</code> 生成 <code>*_trt103.onnx</code>，并将启动命令的 <code>--planner-file</code> 改为该文件；</li>
+      <li>可用 <code>--planner-backend motionbricks-onnxruntime --planner-file .../mmm_v6_g1_fp32.onnx</code> 选择 CPU planner（policy 仍用 TensorRT）；</li>
+      <li><b>保留官方许可</b>：模型依 <b>NVIDIA Open Model Agreement</b> 分发，动作样例依 <b>NVIDIA Sample Data Evaluation License</b> 分发——它们不适用本仓库的 Archon 源码许可；不要跨 GPU、TensorRT 版本或 CPU 架构复制 engine 缓存；</li>
+      <li>需要自行导出权重时才下载 checkpoint：<code>hf download nvidia/MotionBricks --include "g1/*" --local-dir "$MOTIONBRICKS_REPO/checkpoints/MotionBricks"</code>，自行导出的文件需重新记录 SHA 并做目标机数值与闭环验收，不能沿用本文历史结果。</li>
+    </ul>
+
+    <h3>启动与按键</h3>
+    <pre><code>bash scripts/build_cpp.sh production
+./run.sh scripts/teleop.py start --mode sim --controller-mode planner \
+  --simulator mujoco \
+  --planner-file artifacts/planner/motionbricks/mmm_v6_g1_fp32_trt.onnx
+
+# Isaac 使用同一入口（先配置 ISAAC_SIM_PYTHON / ISAAC_G1_ASSET）：
+./run.sh scripts/teleop.py start --mode sim --controller-mode planner \
+  --simulator isaacsim \
+  --planner-file artifacts/planner/motionbricks/mmm_v6_g1_fp32_trt.onnx</code></pre>
+    <p>先等待 <code>READY_FOR_PLANNER</code>：启动器完成 policy 和 planner 数值验收、准备站立，释放虚拟支撑并检查无支撑站立，然后才接受方向操作。默认 MuJoCo 无窗口，另一个终端可运行 <code>./run.sh scripts/view_sim.py</code> 查看。</p>
+    <table>
+      <tr><th>按键</th><th>行为</th></tr>
+      <tr><td>Enter / <code>]</code></td><td>启动 planner；Enter 在运行时暂停并回到策略站立</td></tr>
+      <tr><td>宇树 R2 / L1</td><td>R2 启动（默认慢走 mode 1、0.2 m/s），L1 退出 planner 并回准备站立；需松开后重新按 R2</td></tr>
+      <tr><td>宇树左 / 右摇杆</td><td>左摇杆八方向移动；右摇杆横轴调朝向，回中停止移动指令</td></tr>
+      <tr><td><code>1</code> / <code>2</code></td><td>选择慢走 / 行走；初始为 IDLE</td></tr>
+      <tr><td><code>W</code> / <code>S</code>，<code>,</code> / <code>.</code>，<code>A</code> / <code>D</code></td><td>前进 / 后退，左移 / 右移，调整朝向并前进</td></tr>
+      <tr><td><code>Q</code> / <code>E</code></td><td>朝向增加 / 减少 π/6</td></tr>
+      <tr><td><code>9</code> / <code>0</code></td><td>降速 / 加速，0.2–0.8 m/s（上限不代表已验证稳定；按次数累加，不要按住）</td></tr>
+      <tr><td><code>R</code> / 空格 / 反引号</td><td>回到 planner IDLE，等待收步</td></tr>
+      <tr><td><code>O</code></td><td>暂停 planner，回到 canonical 策略站立</td></tr>
+      <tr><td><code>X</code></td><td>锁存 STOP 并退出 controller</td></tr>
+    </table>
+    <ul>
+      <li>方向键需要持续重复输入；<b>500 ms 没有新的方向键会清零移动指令</b>（不保留上游约 23 秒的 momentum 衰减）；</li>
+      <li>每次 START 的速度指令重置为 <b>0.2 m/s</b>；<code>1/2</code> 只切换步态，不会自动加速；指令速度不等于实际速度；</li>
+      <li>STOP 优先于 L1 / PAUSE，后者优先于 R2 / START；Select 保留 STOP。</li>
+    </ul>
+
+    <h3>自动 sim2sim 验收与 2026-11-12 实测</h3>
+    <pre><code>./run.sh scripts/verify_planner_sim.py --simulator mujoco \
+  --planner-file artifacts/planner/motionbricks/mmm_v6_g1_fp32_trt.onnx \
+  --output reports/planner_mujoco_new
+./run.sh scripts/verify_planner_sim.py --simulator isaacsim \
+  --planner-file artifacts/planner/motionbricks/mmm_v6_g1_fp32_trt.onnx \
+  --output reports/planner_isaac_new</code></pre>
+    <p>脚本依次运行左右前后、R 收步、PAUSE 和重新 START，检查无支撑、仿真时钟推进、有限状态、骨盆高度 / 倾角和命令方向位移（短时功能验收，不是精确速度跟踪或严格实时性验收）。2026-11-12 实测（anchor1_g1 step 059000、reconstructed、relocate、FP32 TensorRT 后端、慢走 0.2 m/s，RTX 4090 + TensorRT 10.13.3.9；每个方向段沿命令轴的位移）：</p>
+    <table>
+      <tr><th>仿真</th><th>左移</th><th>右移</th><th>前进</th><th>后退</th><th>最低骨盆高度</th><th>最大倾角</th></tr>
+      <tr><td>MuJoCo</td><td>0.280 m</td><td>0.396 m</td><td>0.533 m</td><td>0.529 m</td><td>0.763 m</td><td>4.90°</td></tr>
+      <tr><td>Isaac Sim</td><td>0.277 m</td><td>0.407 m</td><td>0.463 m</td><td>0.548 m</td><td>0.769 m</td><td>4.92°</td></tr>
+    </table>
+    <p>同日 0.3 m/s 复验（每方向 5 秒）双仿真均通过；R 后平面净漂移速度 MuJoCo 最大 0.036 m/s、Isaac 最大 0.009 m/s。<b>未验收快速行走、转向物理闭环、长时间运行、严格实时性或真机。</b></p>
+
+    <h3>sim2real / offline 接入与真实手柄</h3>
+    <ul>
+      <li>planner 已支持 <code>--mode real --interface ROBOT_IFACE</code>，沿用 policy / planner 数值验收、模型加载、准备站立，再由 Enter 或 R2 开始的流程；<b>real 默认 relocate，global 仍需要独立 root 定位</b>（接入见 <a href="real-robot.html#global-real">真机部署 · 真机接入 global 模式</a>）；</li>
+      <li>真机切换前按顺序完成：自动化 sim2sim → 真实宇树手柄操作仿真 → Orin 目标数值验收；测试期间不把仿真控制端加入机器人网卡；</li>
+      <li>两个仿真器将本机 <code>rt/wirelesscontroller</code> 转入 LowState 的遥控字段，超过 500 ms 没有新消息时请求归站（恢复需先松开按钮）——这是仿真输入链路测试，<b>不能据此宣称真实无线断联已检测</b>；</li>
+      <li>宇树 R3-1 可经电脑蓝牙读取（Linux 需 BlueZ <code>gatttool</code> 与 <code>stdbuf</code>，不装厂商 SDK）：<code>./run.sh scripts/unitree_remote.py --address AA:BB:CC:DD:EE:FF</code> 检查输入，仿真准备站立后另开终端加 <code>--publish-sim</code> 转发（固定 <code>lo</code>）；右摇杆损坏时有限范围测试可显式加 <code>--ignore-right-stick</code>（不覆盖真实转向）。</li>
+    </ul>
+    <div class="admonition note">
+      <div class="adm-title">ℹ️ 2026-11-12 流程验收（anchor1 step 077000 / global / reconstructed + TensorRT）</div>
+      <p>MuJoCo 与 Isaac 的 <b>offline</b> 自动流程（完整 6,574 帧、EOF 归站、从首帧重播、正常退出）与 <b>planner</b> 自动流程（四方向、转向、启停及断流恢复）均通过；真实 R3-1：offline 两轮 R2/L1（MuJoCo）、planner 两轮 R2/L1 与左摇杆移动（Isaac）通过。该手柄右摇杆损坏，按操作人要求用 <code>--ignore-right-stick</code> 屏蔽——<b>自动注入的转向测试不等于真实右摇杆验收</b>。新候选真机尚未启动；此流程验收也不消除上文 global / reference 的跟踪误差问题。</p>
+    </div>
+
+    <h2 id="isaac">6. Isaac Sim 5.1 后端（离线回放）</h2>
+    <p>Isaac 入口复用部署包的 <code>anchor_offline_policy</code> C++ 推理、FK、观测、历史状态和 PD 参数，把物理后端换成 Isaac Sim 5.1 / PhysX；新旧模型、reference / reconstructed、global / relocate 参数与 MuJoCo 入口完全一致。前置：完成 <a href="../installation.html#isaac">Isaac 独立环境</a> 与资产设置。</p>
+    <pre><code># 新架构 anchor1_g1：global + reference
+./scripts/sim2sim_isaac.sh data/offline/pico/467934a8f194d951980b/hprime.npz \
+  --checkpoint policy/anchor1_g1/model_step_059000 --obs-architecture feedback \
+  --error-source reference --frame global --seconds 10 \
+  --output reports/isaac_134_global_reference
+
+# 新架构 anchor1_g1：relocate + reconstructed
+./scripts/sim2sim_isaac.sh data/offline/pico/467934a8f194d951980b/hprime.npz \
+  --obs-architecture feedback --error-source reconstructed \
+  --frame relocate --seconds 10 --viewer \
+  --output reports/isaac_134_relocate_reconstructed</code></pre>
+    <p><code>sim2sim_isaac.sh</code> 等价于 <code>./run.sh scripts/sim2sim.py ... --simulator isaacsim</code>（默认物理后端仍是 MuJoCo）。要点：</p>
+    <ul>
+      <li>策略 50 Hz，每拍推进 <b>4 个 5 ms PhysX 子步</b>，子步按实测状态重新计算并限幅部署 PD（<code>tau_ff + kp·(q_target−q) + kd·(dq_target−dq)</code>）；命令超过 250 ms 未更新转为阻尼；</li>
+      <li>默认无窗口，<code>--viewer</code> 打开 Isaac 窗口；<code>--viewer-quality</code> 仅对 MuJoCo 窗口有效；</li>
+      <li>名义物理频率 200 Hz，<b>实际墙钟频率受渲染和负载影响</b>，以回执 <code>timing</code> 为准；</li>
+      <li>离线入口不连接 DDS；</li>
+      <li>输出 <code>acceptance.json</code> + <code>trace.npz</code> + <code>controller.log</code> / <code>isaac.log</code>；提前关窗、物理暂停、worker 断开或超时均判失败。</li>
+    </ul>
+
+    <h3>跨仿真器验收记录（2026-11-10，CPU 推理，同一参考动作，2 s 准备 + 10 s 动作）</h3>
+    <table>
+      <tr><th>模型 / source</th><th>frame</th><th>最低 pelvis 高度</th><th>最大倾角</th><th>最大动作数值差异</th></tr>
+      <tr><td>legacy 59k</td><td>global</td><td>0.7539 m</td><td>6.54°</td><td>1.91e-06</td></tr>
+      <tr><td>anchor1_g1 / reference</td><td>global</td><td>0.7599 m</td><td>5.34°</td><td>0</td></tr>
+      <tr><td>anchor1_g1 / reconstructed</td><td>global</td><td>0.7588 m</td><td>3.80°</td><td>0</td></tr>
+      <tr><td>legacy 59k</td><td>relocate</td><td>0.7541 m</td><td>6.73°</td><td>1.43e-06</td></tr>
+      <tr><td>anchor1_g1 / reference</td><td>relocate</td><td>0.7581 m</td><td>3.40°</td><td>0</td></tr>
+      <tr><td>anchor1_g1 / reconstructed</td><td>relocate</td><td>0.7549 m</td><td>4.89°</td><td>0</td></tr>
+    </table>
+    <p>六组均通过完整回放、无跌倒、数值与正常退出检查；TensorRT 后端同日补验通过（最大动作差异 ≤ 3.34e-06）。</p>
+
+    <h2 id="live">7. Pico / PNL 实时遥操闭环（teleop.py 统一入口）</h2>
+    <p>实时入口复用 <code>teleop.py</code>、Pico 标定、生产 C++ 控制器和 A/B 按键流程，模拟器可选 MuJoCo 或 Isaac。<b>仿真默认 frame 为 global</b>（仿真器发布 root 定位），首次联调或希望与真机默认一致时可显式 <code>--frame relocate</code>：</p>
+
+    <pre><code># MuJoCo 实时遥操（生产仿真固定 lo，不要指定机器人网卡）
+./run.sh scripts/teleop.py start --mode sim --simulator mujoco \
+  --frame global --error-source reconstructed \
+  --lerobot-output data/demos/pico_mujoco_take_001 --task "MuJoCo Pico 跟随测试"
+
+# Isaac Sim 实时遥操（先完成 Isaac 环境与资产设置；--headless 可关窗）
+./run.sh scripts/teleop.py start --mode sim --simulator isaacsim \
+  --frame global --error-source reconstructed \
+  --lerobot-output data/demos/pico_isaac_take_001 --task "Isaac Sim Pico 跟随测试"</code></pre>
+    <p>不采集时去掉 <code>--lerobot-output</code> 和 <code>--task</code>。所有 DDS 固定 <code>lo</code> / domain 0，只启动一个本机仿真 / 控制器会话。</p>
+
+    <h3>操作者标定（启动前必做）</h3>
+    <p>先按当前操作者完成头显内追踪标定，然后在<b>未运行 teleop 会话时</b>手动采集部署标定：</p>
+    <pre><code>./run.sh scripts/teleop.py calibrate --operator alice --scaler-config config/pico.json
+./run.sh scripts/teleop.py start --mode sim --scaler-config config/pico.json</code></pre>
+    <ul>
+      <li>标定默认<b>自然站立</b>采集 3 秒（不是 T-pose），保存操作者、采集时间、样本数、23 段骨长 / 偏移与骨架指纹；换人或重新穿戴标定后重新采集，也可为不同人指定不同 JSON；</li>
+      <li><b>teleop 不再回退到随包通用配置</b>——缺少标定身份、live 标定记录、完整骨架或指纹会在启动控制器前直接拒绝；</li>
+      <li>每次启动先核对实时骨架、手性和朝向，再加载控制器、准备站立，提示 <code>READY_FOR_A</code> 后 A 跟随、B 归站；当前标定信息和配置 SHA256 记录在 <code>reports/teleop_session.json</code>；</li>
+      <li><code>--pico-skeleton smpl-fk|raw</code>：默认 <code>smpl-fk</code> 对齐原版固定 SMPL 骨架（重新标定不等于拟合个人骨长）；需要按当前人原始追踪骨架缩放时标定加 <code>raw</code>，两种配置不可混用；</li>
+      <li><code>--pico-global raw|kinematic</code>：控制人体源位移，与骨架模式无关——<b>relocate 默认 <code>raw</code>（与原版一致），global 默认 <code>kinematic</code> 地面定位</b>，可显式覆盖；它不会提供机器人 root 定位；</li>
+      <li>反馈诊断 decoder 默认 <b>TensorRT recipe-v5</b>（<code>feedback_diagnostics_batch1_opt1_r1</code>）；<b>H′ 使用 human scale / SOMA v6</b>，teleop 会拒绝其他版本的 scaler；切换配方需各自的数值验收，不复用另一配方回执。</li>
+    </ul>
+
+    <h3>流程</h3>
+    <ol class="steps">
+      <li><span class="step-title">启动前确认</span><b>PICO 追踪器穿戴</b>：必须使用<b>腰部增强模式（3 个追踪器：双踝 + 腰部），腰部 Tracker 位置选「身后」</b>——配置步骤与配图见 <a href="teleop-data.html#wearing">遥操与数据 · PICO Tracker 穿戴要求</a>。PICO 需本机 XRoboToolkit PC 服务（默认 <code>/opt/apps/roboticsservice/runService.sh</code>）和已连接头显；并完成上方的操作者标定。</li>
+      <li><span class="step-title">等待 READY_FOR_A</span>启动器先完成模型校验与策略准备站立，撤去虚拟根部支撑并检查至少 2 秒无支撑站立，然后才接入 Pico（并等待可选采集器收到控制器配置）。</li>
+      <li><span class="step-title">开始遥操</span>松开右手 A/B，再按 <b>A</b> 开始跟随；<b>B</b> 暂停回到策略站立，再按 A 恢复。恢复跟随 / 断流恢复后都需重新按 A。</li>
+      <li><span class="step-title">结束</span>Ctrl+C 正常停止，或另开终端 <code>./run.sh scripts/teleop.py status</code> / <code>stop</code>。检查本次 <code>reports/teleop_*/</code> 的 <code>controller.log</code>、<code>pico.log</code>、仿真的 <code>simulation.log</code> 和可选的 <code>collection.log</code>；Isaac 另看 <code>isaac_runtime/live_receipt.json</code> 的运行频率与清理结果。</li>
+    </ol>
+
+    <h3>接管与控制细节</h3>
+    <ul>
+      <li>默认 <code>deploy/deploy.sh</code> 已启用 <code>--managed-control</code>；接管成功后立即约 <b>3 s 默认关节角 PD 准备</b>（需要外部支撑），随后进入 READY；</li>
+      <li>START 先执行 ≥ 50 个成功策略拍预热，再等最多 2 s 新有效人体窗口；PAUSE、EOF、默认 <b>500 ms 人体超时</b>或 global root 定位丢失会撤销执行请求，目标用 200 ms 回到 canonical 站姿；</li>
+      <li>控制器终端 <code>s</code> 启动 / <code>o</code> 暂停 / <code>x</code> 阻尼退出；Unitree 遥控器 Start / A / Select；默认端口 5556 = pose、5557 = debug、5559 = control；</li>
+      <li>PC / SSH 交互控制：<code>./run.sh scripts/control.py</code>（可追加 status / start / pause / stop）；公共控制终端对 planner / offline 同样有效；</li>
+      <li>PNL / Axis 为可选输入，<b>Noitom SDK 不随源码与发布包分发，需另行准备</b>（见 <a href="../installation.html#pc-install">安装指南</a> 与仓库 <code>docs/noitom_sdk.md</code>）：<code>deploy/scripts/generate_mocap_scaler_config.py</code> + <code>human_scaled_zmq_streamer.py --source axis</code>（facing-direction 必须与 Maya 一致）。</li>
+    </ul>
+
+    <div class="admonition warning">
+      <div class="adm-title">⚠️ 已知现象（2026-11-10 穿戴测试记录）</div>
+      <p>Isaac 实穿测试（anchor1_g1 / reconstructed / relocate）中观察到：身体倾斜或输入断流时机器人可能自动回到策略站立，恢复数据后需松开 A/B 再按 A 继续（日志含 <code>input stale for 300–320 ms</code>）；Isaac 开窗实测物理频率约 93–118 Hz，低于名义 200 Hz，<b>尚不作为严格实时性验收</b>。Isaac 数采来源标记为 <code>isaacsim_dds_bridge</code>：IMU 加速度为 PhysX link 原点速度的 5 ms 差分（<code>Rᵀ(a−g)</code> 转局部 proper acceleration），力矩为最后子步 PD 指令——<b>不要把这些量当成真机传感器测量</b>。</p>
+    </div>
+
+    <h2 id="lerobot-export">8. Sim2Sim 离线回放导出 LeRobot</h2>
+    <p>Isaac 和 MuJoCo 的离线回放均可直接输出本地 <b>LeRobot v2.1</b> 数值数据集（schema <code>anchor_sim2sim_collection_v1</code>，旧名 <code>s0_sim2sim_collection_v1</code>，格式版本不变），支持 legacy 994D 和 feedback 1319D。同一次命令完成物理回放、数值验收、LeRobot 落盘和官方 reader 回读：</p>
+    <pre><code># 采集环境尚未安装时执行一次
+bash scripts/setup_collection.sh
+
+./scripts/sim2sim_isaac.sh data/offline/pico/467934a8f194d951980b/hprime.npz \
+  --backend tensorrt --frame global --error-source reference --seconds 10 \
+  --output reports/isaac_record_001 \
+  --lerobot-output data/demos/isaac_record_001 \
+  --task "参考动作跟踪" --episode-seconds 60</code></pre>
+    <table>
+      <tr><th>参数</th><th>含义</th></tr>
+      <tr><td><code>--lerobot-output PATH</code></td><td>全新的数据集目录，不覆盖、不续写</td></tr>
+      <tr><td><code>--task TEXT</code></td><td>必填的 episode 任务描述</td></tr>
+      <tr><td><code>--episode-seconds N</code></td><td>每段最多 round(N×50) 行，默认 60 秒</td></tr>
+      <tr><td><code>--include-settle</code></td><td>显式保留准备阶段；默认只导出正式 motion</td></tr>
+    </table>
+    <p>只有仿真完整通过、正常退出且数值门限通过才启动导出：<code>acceptance.json</code> 与 <code>collection_export.json</code> 都应为 <code>passed=true</code>。导出失败可修复采集环境后单独重试：</p>
+    <pre><code>./run_collection.sh scripts/export_sim2sim.py reports/isaac_record_001 \
+  --output data/demos/isaac_record_retry \
+  --task "参考动作跟踪" --episode-seconds 60</code></pre>
+    <p>数据集列包含：64D motion token（<code>action</code>）、29 关节位置 / 速度、pelvis 世界位姿与速度、实际 PD 力矩、930D 本体历史、324D sparse 参考、完整 encoder / decoder 输入（994D 或 1319D）、策略原始 / 限幅 / PD 目标动作、跟踪对照点与反馈诊断列（feedback 模型）。<code>action</code> 是 <b>64D motion token，不是 29D 电机目标</b>；不生成未采集的 IMU 加速度、躯干传感器、硬件错误码或相机图像。</p>
+
+    <h3>遥操验证清单</h3>
+    <ul>
+      <li>✅ 离线重放四组合（global / relocate × reference / reconstructed）数值验收全部 PASS（历史基线 anchor1_g1）；</li>
+      <li>✅ MuJoCo 与 Isaac Sim 双后端关键结论复核一致；</li>
+      <li>✅ 小幅动作跟随、大姿态稳定（弯腰触地、半跪取物无多余步与明显晃动）；</li>
+      <li>✅ 断流兜底：producer 中断后策略 200 ms 回到 canonical 站姿，恢复后重新按 A 可继续；</li>
+      <li>✅ 连续遥操 ≥ 10 min 无累积漂移失稳（relocate 模式）；</li>
+      <li>✅ 操作者适配：身高 165–188 cm / 体重 50–80 kg 范围内均验证稳定（需各自标定）。</li>
+    </ul>
+
+    <div class="pager">
+      <a href="../quickstart.html"><span class="pg-label">← 上一页</span><span class="pg-title">Quick Start</span></a>
+      <a class="next" href="teleop-data.html"><span class="pg-label">下一页 →</span><span class="pg-title">教程 · 遥操与数据</span></a>
+    </div>
+
+    <div class="footer">
+      <span>© 2026 ArchonRobotics · Anchor 1 Documentation</span>
+      <span>Code: <a href="https://github.com/your-org/anchor-whole-body-manipulation/blob/main/LICENSES/Archon-Robotics-v0.txt" target="_blank" rel="noopener">Archon Robotics License v0</a> · Weights: 随模型单独分发并附模型许可</span>
+    </div>
+  </main>
+</div>
+
+<script src="../js/main.js"></script>
+</body>
+</html>

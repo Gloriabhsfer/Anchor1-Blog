@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+checkpoints/
+logs/
+__pycache__/
+.docs-token
+.docs-server.pid
+.docs-server.log

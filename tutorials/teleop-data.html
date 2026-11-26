@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>教程 · 遥操与数据 · Anchor 1 文档</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png" />
+<link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn" id="menu-toggle" aria-label="菜单">☰</button>
+  <a class="brand" href="../index.html">
+    <img id="logo-light" src="../assets/logo-black-small.png" alt="ARCHON" />
+    <img id="logo-dark" src="../assets/logo-white.png" alt="ARCHON" />
+    <span class="doc-tag">Anchor 1 Docs</span>
+  </a>
+  <div class="spacer"></div>
+  <a class="navlink" href="https://github.com/your-org/anchor-whole-body-manipulation" target="_blank" rel="noopener">GitHub</a>
+  <a class="navlink" href="https://huggingface.co/your-org/anchor-1" target="_blank" rel="noopener">🤗 Hugging Face</a>
+  <a class="navlink" href="https://arxiv.org/abs/2611.00193" target="_blank" rel="noopener">Paper</a>
+  <button class="icon-btn" id="theme-toggle" aria-label="切换主题">🌙</button>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="side-title">Anchor 1 · Whole-Body Manipulation</div>
+    <h4>Getting Started</h4>
+    <a href="../index.html">首页 · 模型架构</a>
+    <a href="../model-card.html">Model Card 模卡</a>
+    <a href="../installation.html">Installation 安装指南</a>
+    <a href="../checkpoints.html">Downloading Checkpoints 模型下载</a>
+    <a href="../quickstart.html">Quick Start</a>
+    <h4>Tutorials 教程</h4>
+    <a href="sim2sim.html">Sim2Sim 验证</a>
+    <a href="teleop-data.html" class="active">遥操与数据</a>
+    <a href="#organize" class="sub">用现有框架组织数据</a>
+    <a href="#wearing" class="sub">PICO Tracker 穿戴要求</a>
+    <a href="#collect" class="sub">Pico 本体数采</a>
+    <a href="#lerobot" class="sub">LeRobot v2.1 数据格式</a>
+    <a href="real-robot.html">真机部署</a>
+  </nav>
+
+  <main class="content">
+    <h1>教程 · 遥操与数据</h1>
+    <p class="subtitle">如何用现有遥操框架组织 Anchor 1 的全身操作数据，并用发布包自带的数采器直接落盘为 LeRobot v2.1 标准数据集，对接 VLA 微调（技术报告 Sec. 2.5 的下游管线即走此路径）。</p>
+
+    <h2 id="organize">1. 用现有框架组织数据</h2>
+    <p>Anchor 1 的控制接口是 <b>H′₅ 稀疏参考</b>（骨盆 + 双腕 + 双踝的 5 个目标位姿），不同动捕 / VR 设备统一经骨骼标定转为 H′₅ 后直接输入策略，<b>无需人体-机器人重定向</b>。采集端按下面的三层结构组织数据即可被统一处理：</p>
+
+    <h3>三层数据结构</h3>
+    <table>
+      <tr><th>层</th><th>内容</th><th>采集频率</th><th>说明</th></tr>
+      <tr><td><b>Operator 层</b></td><td>操作者原始输入：PICO 头手追踪 / 动捕骨骼流</td><td>50 Hz</td><td>保留原始时间戳；SDK body 时钟全零时用录制 capture 时钟，时间回退 / &gt;500 ms 间断直接判失败</td></tr>
+      <tr><td><b>Reference 层</b></td><td>标定后的 <b>H′₅ 稀疏参考</b>（5 个目标位姿）+ 锚定方式</td><td>50 Hz</td><td>与控制器频率对齐；记录 <code>global</code> / <code>relocate</code> 模式与操作者 scaler 配置版本</td></tr>
+      <tr><td><b>Robot 层</b></td><td>机器人实际状态：29 关节位置 / 速度、IMU、腕 / 踝 FK 位姿</td><td>50 Hz</td><td>训练观测与误差反馈真值的来源；状态与推理必须通过同一控制拍校验</td></tr>
+    </table>
+
+    <h3>支持的输入设备（技术报告 Fig. 8C）</h3>
+    <table>
+      <tr><th>设备</th><th>类型</th><th>标定要点</th></tr>
+      <tr><td>PICO</td><td>VR 追踪</td><td><b>腰部增强模式（3 tracker，腰部身后）</b>——见下方穿戴要求；XRoboToolkit PC service + 每操作者部署标定（<code>teleop.py calibrate --operator NAME</code>，SOMA v6，<b>缺标定拒绝启动、不回退随包配置</b>）；OpenXR 坐标系 + SMPL-FK</td></tr>
+      <tr><td>PNL / Axis</td><td>惯性动捕</td><td><b>Noitom SDK 不随源码与发布包分发，需自行准备获准使用的 SDK</b>（见仓库 docs/noitom_sdk.md）；<code>generate_mocap_scaler_config.py</code> 标定（facing-direction 必须与 Maya 保持一致）</td></tr>
+      <tr><td>Xsens / CHINGMU</td><td>惯性 / 光学动捕</td><td>统一经骨骼标定（T-pose 对齐）转为机器人尺度 H′，再提取 5 个目标位姿</td></tr>
+    </table>
+    <p>已验证操作者适配范围：身高 <b>165–188 cm</b>、体重 <b>50–80 kg</b>。换操作者、改变 PICO 坐标或 SMPL-FK 设置后必须重新标定 scaler，不要沿用旧标定。</p>
+
+    <h3 id="wearing">PICO Tracker 穿戴要求（必读）</h3>
+    <div class="admonition danger">
+      <div class="adm-title">🛑 硬性要求</div>
+      <p><b>本模型目前只允许在「腰部增强」佩戴模式下使用</b>——即 3 个追踪器（双侧脚踝 + 腰部）；<b>腰部 Tracker 的佩戴位置必须选择「身后」</b>。小臂增强 / 大腿增强（5 个追踪器）模式<b>尚未验收，不要使用</b>；佩戴模式不对会直接导致 H′₅ 参考分布偏移，表现为腰部姿态估计错误与跟踪失稳。</p>
+    </div>
+
+    <p>按以下步骤在头显内配置（截图来自 PICO 4 Ultra Enterprise，OS ≥ 5.14；确保系统已升级到支持多模式追踪增强的版本）：</p>
+
+    <ol class="steps">
+      <li>
+        <span class="step-title">① 打开「体感追踪器」应用</span>
+        <p>在头显 <b>资源库</b> 中找到并打开 <b>体感追踪器</b>。</p>
+        <p><img src="../assets/pico-tracker-app.jpg" alt="资源库中打开体感追踪器应用" style="max-width:640px;width:100%;border-radius:8px" /></p>
+      </li>
+      <li>
+        <span class="step-title">② 进入设置</span>
+        <p>在应用主页面点击右上角 <b>设置</b> 图标。</p>
+        <p><img src="../assets/pico-tracker-settings.jpg" alt="体感追踪器主页面，右上角设置入口" style="max-width:640px;width:100%;border-radius:8px" /></p>
+      </li>
+      <li>
+        <span class="step-title">③ 追踪模式 = 全身动捕，打开「增强追踪」，进入「佩戴模式」</span>
+        <p>确认 <b>追踪模式</b> 为 <b>全身动捕</b>；打开 <b>增强追踪</b> 开关；点击 <b>佩戴模式</b>。</p>
+        <p><img src="../assets/pico-tracker-enhanced.jpg" alt="设置页：全身动捕 + 增强追踪开关 + 佩戴模式入口" style="max-width:640px;width:100%;border-radius:8px" /></p>
+      </li>
+      <li>
+        <span class="step-title">④ 选择「3 个追踪器 → 腰部增强」，腰部位置选「身后」</span>
+        <p>在<b>选择佩戴模式</b>页：顶部选 <b>3 个追踪器</b>，卡片选 <b>腰部增强</b>；<b>右上角腰部位置切换为「身后」</b>（下图为该页布局示意，截图中显示的是 5 个追踪器 / 小臂增强 / 腰部正前——<b>请勿照选</b>，按文字要求选择）。</p>
+        <p><img src="../assets/pico-tracker-mode.jpg" alt="选择佩戴模式页布局示意" style="max-width:640px;width:100%;border-radius:8px" /></p>
+      </li>
+      <li>
+        <span class="step-title">⑤ 配对并完成校准</span>
+        <p>长按 Tracker 侧边电源键 3 秒开机（蓝灯慢闪）→ 应用内「连接追踪器」→ 将 Tracker 靠近头显等待配对（成功变蓝灯常亮）→ 依次完成 3 个。回到主页面确认 3 个 Tracker 全部「已连接」，点击 <b>开始校准</b> 并按提示完成动作。</p>
+        <p><img src="../assets/pico-tracker-main.jpg" alt="主页面确认连接并开始校准" style="max-width:640px;width:100%;border-radius:8px" /></p>
+      </li>
+    </ol>
+
+    <table>
+      <tr><th>Tracker LED 状态</th><th>含义</th></tr>
+      <tr><td>蓝灯常亮</td><td>已连接，正常工作</td></tr>
+      <tr><td>蓝灯慢闪</td><td>已开机但尚未连接</td></tr>
+      <tr><td>蓝灯快闪</td><td>正在配对中</td></tr>
+      <tr><td>红灯亮起</td><td>电量过低，需要充电</td></tr>
+      <tr><td>绿灯亮起</td><td>充电已完成</td></tr>
+    </table>
+
+    <ul>
+      <li><b>配对上限</b>：PICO 默认最多配对 2 个追踪器；使用腰部增强（3 个）前，需在 体感追踪器 &gt; 设置 &gt; 实验室功能 中将<b>配对上限改为 3</b>；</li>
+      <li>首次配对成功后，后续只需开机即可自动回连；</li>
+      <li><b>换操作者、换佩戴位置、换绑带后必须重新做头显校准</b>，并重新生成操作者 scaler 标定；</li>
+      <li>短按 Tracker 电源键可在头显端高亮对应设备，用于核对「实体 ↔ 应用内」的对应关系；</li>
+      <li>绑带区分：大腿绑带最长（57 cm）、脚踝 35 cm、手腕 25 cm，腰部绑带另配；腰部 Tracker 按「身后」模式绑在腰后正中。</li>
+    </ul>
+
+    <h3>采集规范（提高数据可用性）</h3>
+    <ul>
+      <li><b>每段 episode 开头中性站姿静止 1–2 s</b>，提供干净的初始参考；</li>
+      <li><b>记录锚定方式与反馈来源</b>：<code>global / relocate</code> 与 <code>error_source: reference / reconstructed</code>——混用两种锚定的数据集训练前必须显式统一；</li>
+      <li><b>失败片段保留并打标</b>，便于失败分析；</li>
+      <li><b>时间戳同源</b>：三层数据使用同一时间源（Unix 时间戳，float64 秒）；</li>
+      <li><b>效率基准</b>：Anchor 1 遥操采集实测 <b>43–62 条成功演示/小时、成功率 97–98%</b>（踢纸箱 / 取拖鞋任务），明显低于此水平时先排查标定与延迟。</li>
+    </ul>
+
+    <h2 id="collect">2. Pico 本体数采（发布包自带采集器）</h2>
+    <p>数据采集统一落盘为本地 <b>LeRobot v2.1</b>（代码固定上游官方 commit <code>a445d9c9</code>，随包仅保留 15 个官方 Python 模块 + 完整 LICENSE + 数据卡模板，共 17 个上游文件，不含策略或训练器）。<b>本版本数采只支持数值向量</b>，不提供相机、图像、视频或灵巧手采集。有两条采集路径：</p>
+
+    <h3>路径 A · 遥操 / 仿真启动时直接采集（推荐）</h3>
+    <p><code>teleop.py start</code> 与 sim2sim 离线回放都内置 LeRobot 导出，一次命令完成运行 + 落盘 + 官方 reader 回读：</p>
+    <pre><code># 实时遥操采集（MuJoCo 或 Isaac Sim 同理；仿真默认 frame 为 global）
+./run.sh scripts/teleop.py start --mode sim --simulator mujoco \
+  --frame global --error-source reconstructed \
+  --lerobot-output data/demos/pico_mujoco_take_001 --task "双臂抬起再放下"
+
+# 离线回放采集见 Sim2Sim 教程 · Sim2Sim 导出 LeRobot</code></pre>
+    <ul>
+      <li><code>--episode-seconds N</code>：每段最多 round(N×50) 行，默认 60 秒；准备 / 暂停的 hold 帧默认不保存（仿真侧可用 <code>--include-settle</code> 显式保留）；</li>
+      <li>仿真回放导出使用 schema <code>anchor_sim2sim_collection_v1</code>；Pico 实时同拍反馈合同为 <code>anchor_pico_collection_v1</code>；</li>
+      <li>只有运行完整通过、正常退出且数值门限通过才启动导出；检查 <code>meta/collection_report.json</code> 的 <code>passed</code>、帧数和丢弃原因。</li>
+    </ul>
+
+    <h3>路径 B · 独立订阅采集器（record_pico.py）</h3>
+    <p>独立采集器通过控制器的 <code>robot_config</code> / <code>g1_debug</code> 消息订阅数据——<b>只订阅</b>，不启动控制器、不发送机器人命令。控制器必须带 <code>--publish-sparse-diagnostics</code> 并启用输入 streaming：</p>
+    <pre><code># 单独的 .venv_collect；不修改部署 .venv
+bash scripts/setup_collection.sh
+
+# 在 Pico 输入及控制器运行后，另开终端
+./run_collection.sh scripts/record_pico.py \
+  --host 127.0.0.1 --port 5557 \
+  --output data/demos/pico_take_001 --task "双臂抬起再放下" \
+  --duration 60 --episode-seconds 60</code></pre>
+    <table>
+      <tr><th>参数</th><th>默认值</th><th>含义</th></tr>
+      <tr><td><code>--output</code></td><td>必填</td><td>全新数据集目录，不覆盖、不续写</td></tr>
+      <tr><td><code>--task</code></td><td>必填</td><td>每个 episode 的任务描述</td></tr>
+      <tr><td><code>--host</code> / <code>--port</code></td><td>127.0.0.1 / 5557</td><td>控制器 ZMQ PUB 地址</td></tr>
+      <tr><td><code>--duration</code></td><td>0</td><td>第一条有效记录之后的采集秒数；0 = 直到 Ctrl+C / EOF</td></tr>
+      <tr><td><code>--episode-seconds</code></td><td>60</td><td>按 50 Hz 折算的每段最大有效行数（60 → 3000 行）</td></tr>
+      <tr><td><code>--include-hold</code></td><td>关闭</td><td>显式允许保存启动 / 退出 hold</td></tr>
+      <tr><td><code>--replay</code></td><td>无</td>
+      <td>离线读取模拟器输出的 JSONL，不建立 ZMQ 连接</td></tr>
+    </table>
+    <p>Ctrl+C / SIGTERM 请求退出时会等待正在进行的保存完成并保存当前有效片段；<b>丢拍、时钟间断或无效输入会分段</b>。采集的是 Pico 驱动的策略输入与机器人反馈，不包含原始 Pico 24 关节骨架，也不宣称跨设备硬件同步。</p>
+
+    <h3>真机数采（独立 PC + SSH 转发）</h3>
+    <p>真机数采在<b>独立 x86_64 PC</b> 上用 <code>record_pico.py</code> 订阅 Orin 的诊断数据（LeRobot 采集锁目前只验证了 x86_64，不能把 PC 的 <code>.venv_collect</code> 搬到 ARM）：</p>
+    <pre><code># 在采集 PC 上执行，ROBOT_USER@ROBOT_HOST 换成实际 Orin SSH 地址
+# 本地 15557 避免与本机仿真默认 5557 冲突；隧道终端保持运行
+ssh -N -L 15557:127.0.0.1:5557 ROBOT_USER@ROBOT_HOST
+
+# 另开采集 PC 终端（已完成 setup_collection.sh）
+./run_collection.sh scripts/record_pico.py --host 127.0.0.1 --port 15557 \
+  --output data/demos/pico_real_take_001 --task "真机跟随测试"</code></pre>
+    <p>采集端用 Ctrl+C 正常保存；机器人仍须在 Orin 上执行 <code>teleop.py stop</code>。注意：生产者与采集者的 monotonic 时钟<b>不可跨主机直接相减</b>。</p>
+
+    <h3>验证与无设备示例</h3>
+    <pre><code># 依赖、官方 writer/reader 和数值回读检查
+./run_collection.sh scripts/verify_collection.py --report reports/collection_environment.json
+
+# 无设备时写入明确标记 synthetic=true 的格式示例（假数据，非策略输出或硬件验收）
+./run_collection.sh examples/lerobot_body_example.py --output data/demos/body_format_001 --frames 5</code></pre>
+
+    <h2 id="lerobot">3. LeRobot v2.1 数据格式</h2>
+    <p>数采环境保留官方 LeRobot v2.1 的 15 个 Python 模块、LICENSE 和数据卡模板（共 17 个上游文件）；不包含 ACT、Diffusion Policy、π 策略或 trainer。<b>本包 writer 只接受数值向量</b>（52 个依赖中仍有官方 dataset 模块硬导入的媒体库，属正常现象）。本包不提供后训练实现。</p>
+
+    <h3>特征（features）约定</h3>
+    <p><b>action 是实际进入 decoder 的 64 维 motion token</b>；29 维网络动作、裁剪动作和最终关节目标<b>分别保存</b>：</p>
+    <pre><code>{
+  "features": {
+    "observation.state":  {"dtype": "float32", "shape": [29]},   // 机器人本体状态
+    "action":             {"dtype": "float32", "shape": [64]},   // 实际进入 decoder 的 motion token
+    "timestamp":          {"dtype": "float64", "shape": [1]},
+    "frame_index":        {"dtype": "int64",   "shape": [1]},
+    "episode_index":      {"dtype": "int64",   "shape": [1]},
+    "index":              {"dtype": "int64",   "shape": [1]},
+    "task_index":         {"dtype": "int64",   "shape": [1]}
+  },
+  "anchor_meta": {
+    "reference_frame": "relocate",        // global 或 relocate
+    "error_source": "reference",          // reference 或 reconstructed
+    "robot_type": "unitree_g1",
+    "control_fps": 50,
+    "look_ahead_s": 0.06
+  }
+}</code></pre>
+
+    <table>
+      <tr><th>字段</th><th>含义</th></tr>
+      <tr><td><code>observation.state</code></td><td>29 维机器人本体状态（按 <code>observation_config.yaml</code> 顺序）</td></tr>
+      <tr><td><code>action</code></td><td>64 维 motion token——实际进入 decoder 的策略输入</td></tr>
+      <tr><td>附加保存</td><td>29 维网络动作、裁剪动作、最终关节目标各自成列，便于离线回放与排错</td></tr>
+      <tr><td><code>anchor_meta.reference_frame</code></td><td>整库锚定方式：<code>global</code> 或 <code>relocate</code>，决定训练是否注入全局根节点观测</td></tr>
+    </table>
+
+    <div class="admonition warning">
+      <div class="adm-title">⚠️ Global 数据集的特殊要求</div>
+      <p>若 <code>reference_frame = global</code>，<code>observation.state</code> 中必须包含<b>来自稳定全局源</b>的根节点位姿（动捕 / SLAM），并在 <code>anchor_meta.global_source</code> 注明来源。没有稳定全局信息的数据，一律转成 Re-locate（relocate）再入库——依据见 <a href="real-robot.html#motion-token">Motion Token 格式</a>。</p>
+    </div>
+
+    <h3>对接 VLA 微调（技术报告 Sec. 2.5.2 管线）</h3>
+    <ul>
+      <li>高层策略：<b>GR00T N1.7</b> 用 flow matching 在遥操演示上微调，条件为语言指令 + 3 路 RGB + 本体感知；</li>
+      <li>稀疏接口：VLA 侧动作空间 <b>57 维 = 5 个目标位姿（位置 3 + 6D 旋转 = 9 维 each）+ 12 维手部命令</b>，预测 50 步 action chunk；部署时组成<b>滚动 4 帧参考窗口，50 Hz 下发，60 ms 前视</b>，real-time chunking 兼容异步推理；</li>
+      <li>Motion token 接口：高层策略也可直接预测 motion token 绕过编码器——此时必须使用<b>重建目标反馈</b>（<code>--error-source reconstructed</code>），编码器反馈变体直接收 token 命令时任务成功率为 0（Table 4）。本包数采落盘的 64 维 action 正是这条链路的训练标签。</li>
+    </ul>
+
+    <div class="pager">
+      <a href="sim2sim.html"><span class="pg-label">← 上一页</span><span class="pg-title">教程 · Sim2Sim 验证</span></a>
+      <a class="next" href="real-robot.html"><span class="pg-label">下一页 →</span><span class="pg-title">教程 · 真机部署</span></a>
+    </div>
+
+    <div class="footer">
+      <span>© 2026 ArchonRobotics · Anchor 1 Documentation</span>
+      <span>Code: <a href="https://github.com/your-org/anchor-whole-body-manipulation/blob/main/LICENSES/Archon-Robotics-v0.txt" target="_blank" rel="noopener">Archon Robotics License v0</a> · Weights: 随模型单独分发并附模型许可</span>
+    </div>
+  </main>
+</div>
+
+<script src="../js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Downloading Checkpoints 模型下载 · Anchor 1 文档</title>
+<link rel="icon" type="image/png" href="assets/favicon.png" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn" id="menu-toggle" aria-label="菜单">☰</button>
+  <a class="brand" href="index.html">
+    <img id="logo-light" src="assets/logo-black-small.png" alt="ARCHON" />
+    <img id="logo-dark" src="assets/logo-white.png" alt="ARCHON" />
+    <span class="doc-tag">Anchor 1 Docs</span>
+  </a>
+  <div class="spacer"></div>
+  <a class="navlink" href="https://github.com/your-org/anchor-whole-body-manipulation" target="_blank" rel="noopener">GitHub</a>
+  <a class="navlink" href="https://huggingface.co/your-org/anchor-1" target="_blank" rel="noopener">🤗 Hugging Face</a>
+  <a class="navlink" href="https://arxiv.org/abs/2611.00193" target="_blank" rel="noopener">Paper</a>
+  <button class="icon-btn" id="theme-toggle" aria-label="切换主题">🌙</button>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="side-title">Anchor 1 · Whole-Body Manipulation</div>
+    <h4>Getting Started</h4>
+    <a href="index.html">首页 · 模型架构</a>
+    <a href="model-card.html">Model Card 模卡</a>
+    <a href="installation.html">Installation 安装指南</a>
+    <a href="checkpoints.html" class="active">Downloading Checkpoints 模型下载</a>
+    <a href="quickstart.html">Quick Start</a>
+    <h4>Tutorials 教程</h4>
+    <a href="tutorials/sim2sim.html">Sim2Sim 验证</a>
+    <a href="tutorials/teleop-data.html">遥操与数据</a>
+    <a href="tutorials/real-robot.html">真机部署</a>
+  </nav>
+
+  <main class="content">
+    <h1>Downloading Model Checkpoints 模型下载</h1>
+    <p class="subtitle">Anchor 1 的<b>模型权重与源码分开交付</b>：权重不提交 Git，由维护者按 <code>model_manifest.json</code> 清单单独分发（随附模型许可）。正式发布后将在 Hugging Face Hub 托管。</p>
+
+    <h2>发布内容</h2>
+    <p>当前默认部署 Checkpoint 为 <b><code>policy/anchor1_g1/model_step_059000</code></b>（feedback-decoupled 架构，公开 ID <code>anchor1_g1</code>，历史测试编号 test134）。控制器以<b>文件前缀</b>加载模型：<code>--checkpoint</code> 指向不带后缀的前缀，运行时自动拼接 <code>_encoder.onnx</code> / <code>_decoder.onnx</code>，两者必须属于同一次导出。</p>
+    <table>
+      <tr><th>路径（仓库内）</th><th>内容</th><th>用途</th></tr>
+      <tr><td><code>policy/anchor1_g1/model_step_059000_encoder.onnx</code></td><td>Motion encoder（ONNX，327 → 64 token）</td><td>把 H′₅ 稀疏参考窗口编码为 motion token z</td></tr>
+      <tr><td><code>policy/anchor1_g1/model_step_059000_decoder.onnx</code></td><td>Control decoder（ONNX，1319 → 29 action）</td><td>token + 本体感知 + 误差反馈 → 关节动作；另暴露近目标 / 误差诊断</td></tr>
+      <tr><td><code>policy/anchor1_g1/observation_config.yaml</code></td><td>观测配置</td><td>部署时经 <code>--obs-config</code> 传入，必须与 checkpoint 配套</td></tr>
+      <tr><td><code>policy/anchor1_g1/model_manifest.json</code></td><td>模型清单</td><td>记录精确 SHA256、维度、FK 身份与 provenance（改名前后的模型哈希与计算图哈希）</td></tr>
+      <tr><td><code>policy/anchor1_g1/LICENSE</code></td><td>模型许可</td><td><b>单独交付权重时必须同时提供</b></td></tr>
+      <tr><td><code>assets/scene/g1_brainco_legacy_matched_v1/scene.xml</code></td><td>MuJoCo 仿真场景</td><td>G1 + BrainCo 手匹配场景，Sim2Sim 使用</td></tr>
+    </table>
+
+    <h3>双模型发布候选（2026-11-12）</h3>
+    <p>本轮计划发布两套候选，均需<b>分别领取匹配的模型与 YAML</b>（anchor1 还需配套合同与原生 fixture，不能混用 test160 原始导出的旧契约名）：</p>
+    <table>
+      <tr><th>候选 ID</th><th>权重来源</th><th>观察量版本</th><th>部署架构</th><th>反馈来源</th></tr>
+      <tr><td><code>anchor_0</code></td><td>旧模型 <code>policy/latest/model_step_059000</code>（<b>59,000</b> 步）</td><td>v5</td><td><code>legacy</code>：encoder 327 → token 64，decoder <b>994</b> → action 29</td><td>旧固定路径，无 <code>--error-source</code></td></tr>
+      <tr><td><code>anchor1</code></td><td>test160 <code>model_step_077000</code></td><td>v6</td><td><code>feedback</code>：encoder 327 → token 64，decoder <b>1319</b> → action 29</td><td><code>reconstructed</code>（默认）/ <code>reference</code></td></tr>
+    </table>
+    <div class="admonition note">
+      <div class="adm-title">ℹ️ 反馈目标来源（--error-source）</div>
+      <p>同一组 feedback 权重支持两种反馈目标：<code>reference</code>（供给的 H′ 参考位姿，精度优先，遥操采集推荐）与 <code>reconstructed</code>（由 motion token 重建的 H*，支持脱离稀疏参考的 token 控制）。切换时先退出控制器再以另一模式重启，权重本身不变。legacy（anchor_0）没有此开关。</p>
+    </div>
+
+    <h2>当前分发方式（v0 内测）</h2>
+    <ul>
+      <li><b>没有公开下载地址</b>：源码、模型、平台资源分别交付；向维护者领取与 <code>config/runtime_resources.json</code> 一致的资源树，按 <a href="installation.html#resources">安装指南 · 恢复运行资源</a> 用 <code>assemble_release.py</code> 组装；</li>
+      <li>所有文件以 <code>model_manifest.json</code> 记录的 SHA256 为准；公开接口统一更名为 <code>anchor_*</code> 后，ONNX 元数据与容器 SHA 已更新——<b>旧模型字节不能直接冒充新资源，旧新合同 / 缓存不能混用</b>（计算图与权重张量未变，provenance 记录了变换前后身份）；</li>
+      <li>TensorRT engine 必须在目标机重新构建，<b>不要跨 GPU、TensorRT 版本或 CPU 架构复制 engine 缓存</b>；</li>
+      <li>只需 CPU 推理对照时，可用最小示例 <code>examples/offline_inference.py</code>（仅需完整 anchor1_g1 模型包 + numpy + onnxruntime），见 <a href="installation.html#resources">安装指南 · 最小离线示例</a>。</li>
+    </ul>
+
+    <h2>Quick Download 快速下载（正式发布后）</h2>
+    <pre><code># 安装 HF CLI（已装可跳过）
+pip install -U huggingface_hub
+
+# 下载 checkpoint + 观测配置
+huggingface-cli download your-org/anchor-1 \
+    --local-dir ./policy/anchor1_g1</code></pre>
+
+    <h3>通过 Python 下载</h3>
+    <pre><code>from huggingface_hub import snapshot_download
+
+snapshot_download(
+    repo_id="your-org/anchor-1",
+    local_dir="./policy/anchor1_g1",
+)</code></pre>
+
+    <h3>认证（如仓库设为 gated / private）</h3>
+    <pre><code>huggingface-cli login   # 粘贴 https://huggingface.co/settings/tokens 的 token</code></pre>
+
+    <div class="admonition warning">
+      <div class="adm-title">⚠️ 占位符提醒</div>
+      <p><code>your-org/anchor-1</code> 与 HF 下载命令为发布占位——<b>当前权重经维护者单独分发，上述命令尚不可用</b>；正式开源时以真实 HF 仓库与文件布局为准，发布前需补全各文件大小与 SHA256 校验值。</p>
+    </div>
+
+    <h2>加载验证</h2>
+    <pre><code># 用 sim2sim 离线重放做数值验收（默认 CPU + global + reconstructed）：
+./run.sh scripts/sim2sim.py validation/hprime.npz \
+  --checkpoint policy/anchor1_g1/model_step_059000 \
+  --obs-config policy/anchor1_g1/observation_config.yaml \
+  --obs-architecture feedback --error-source reference \
+  --output reports/runs/ckpt_check
+# 检查 reports/runs/ckpt_check/acceptance.json：
+#   token 逐位一致，动作与诊断输出 atol=1e-4、rtol=0，passed=true</code></pre>
+    <div class="admonition tip">
+      <div class="adm-title">💡 验收口径</div>
+      <p>数值验收 PASS 仅说明模型与当前运行环境的离线数值链路通过，<b>不能证明遥操姿态或步态稳定</b>——遥操稳定性需在 <a href="tutorials/sim2sim.html#live">Sim2Sim 遥操验证</a> 中确认。<code>--checkpoint</code> / <code>--obs-config</code> / <code>--obs-architecture</code> 参数在 <code>teleop.py</code>、<code>deploy.sh</code>、<code>sim2sim.py</code> 三个入口间通用，详见 <a href="tutorials/sim2sim.html#model-select">模型与架构选择</a>。</p>
+    </div>
+
+    <h2>下一步</h2>
+    <p>权重就位后，进入 <a href="quickstart.html">Quick Start</a> 跑通 PICO → MuJoCo 遥操闭环。</p>
+
+    <div class="pager">
+      <a href="installation.html"><span class="pg-label">← 上一页</span><span class="pg-title">Installation 安装指南</span></a>
+      <a class="next" href="quickstart.html"><span class="pg-label">下一页 →</span><span class="pg-title">Quick Start</span></a>
+    </div>
+
+    <div class="footer">
+      <span>© 2026 ArchonRobotics · Anchor 1 Documentation</span>
+      <span>Code: <a href="https://github.com/your-org/anchor-whole-body-manipulation/blob/main/LICENSES/Archon-Robotics-v0.txt" target="_blank" rel="noopener">Archon Robotics License v0</a> · Weights: 随模型单独分发并附模型许可</span>
+    </div>
+  </main>
+</div>
+
+<script src="js/main.js"></script>
+</body>
+</html>

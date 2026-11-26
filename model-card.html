@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Model Card 模卡 · Anchor 1 文档</title>
+<link rel="icon" type="image/png" href="assets/favicon.png" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn" id="menu-toggle" aria-label="菜单">☰</button>
+  <a class="brand" href="index.html">
+    <img id="logo-light" src="assets/logo-black-small.png" alt="ARCHON" />
+    <img id="logo-dark" src="assets/logo-white.png" alt="ARCHON" />
+    <span class="doc-tag">Anchor 1 Docs</span>
+  </a>
+  <div class="spacer"></div>
+  <a class="navlink" href="https://github.com/your-org/anchor-whole-body-manipulation" target="_blank" rel="noopener">GitHub</a>
+  <a class="navlink" href="https://huggingface.co/your-org/anchor-1" target="_blank" rel="noopener">🤗 Hugging Face</a>
+  <a class="navlink" href="https://arxiv.org/abs/2611.00193" target="_blank" rel="noopener">Paper</a>
+  <button class="icon-btn" id="theme-toggle" aria-label="切换主题">🌙</button>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="side-title">Anchor 1 · Whole-Body Manipulation</div>
+    <h4>Getting Started</h4>
+    <a href="index.html">首页 · 模型架构</a>
+    <a href="model-card.html" class="active">Model Card 模卡</a>
+    <a href="installation.html">Installation 安装指南</a>
+    <a href="checkpoints.html">Downloading Checkpoints 模型下载</a>
+    <a href="quickstart.html">Quick Start</a>
+    <h4>Tutorials 教程</h4>
+    <a href="tutorials/sim2sim.html">Sim2Sim 验证</a>
+    <a href="tutorials/teleop-data.html">遥操与数据</a>
+    <a href="tutorials/real-robot.html">真机部署</a>
+  </nav>
+
+  <main class="content">
+    <h1>Model Card 模卡</h1>
+    <p class="subtitle">Anchor 1 全身操作控制器模型说明卡片（部署与数采 <b>v0 内测版</b>）。所有评测数字来自技术报告 <a href="https://arxiv.org/abs/2611.00193" target="_blank" rel="noopener">arXiv:2611.00193</a>；部署验收数字来自发布包 README。</p>
+
+    <h2>模型概览</h2>
+    <table>
+      <tr><th>条目</th><th>说明</th></tr>
+      <tr><td>模型名称</td><td><b>Anchor 1</b>（公开 ID <code>anchor1_g1</code>；默认部署 checkpoint：<code>policy/anchor1_g1/model_step_059000</code>，encoder / decoder ONNX 对，历史测试编号 test134）</td></tr>
+      <tr><td>发布候选（2026-11-12）</td><td><code>anchor_0</code>（旧模型 <code>latest/model_step_059000</code>，59,000 步，legacy 994D，无 <code>--error-source</code>）与 <code>anchor1</code>（test160 <code>model_step_077000</code>，feedback 1319D，reconstructed 默认 / reference 可选）——候选通过显式 <code>--checkpoint</code> 验证，尚未替换默认基线</td></tr>
+      <tr><td>开发方</td><td>ArchonRobotics · <a href="https://archon.tech/research/anchor1" target="_blank" rel="noopener">archon.tech/research/anchor1</a></td></tr>
+      <tr><td>任务类型</td><td>人形机器人全身操作（Whole-Body Manipulation）/ 全身运动跟踪</td></tr>
+      <tr><td>架构</td><td>Motion Encoder + 有限标量量化器（FSQ）+ Control Decoder，反馈解耦（误差反馈独立于运动编码）：encoder 327 → token 64，decoder 1319 → action 29（feedback），见<a href="index.html#architecture">模型架构</a></td></tr>
+      <tr><td>输入</td><td>标定稀疏参考 <b>H′₅</b>（骨盆 + 双腕 + 双踝 5 个目标位姿）或直接 motion token z；机器人本体感知历史；显式腕/踝跟踪误差</td></tr>
+      <tr><td>输出</td><td>全身关节目标位置（策略 50 Hz，Δt = 20 ms；物理 200 Hz 名义值，实际时序须实测）</td></tr>
+      <tr><td>参考前视</td><td><b>0.06 s</b>（编码窗口取 0 / 20 / 40 / 60 ms 四个时刻），<b>无需在线重定向</b></td></tr>
+      <tr><td>推理模式</td><td>Global / Re-locate（部署参数 <code>--frame</code>）；sim / sim-rt 默认 <b>global</b>，real 默认 <b>relocate</b></td></tr>
+      <tr><td>反馈来源</td><td><code>reconstructed</code>（默认）/ <code>reference</code>，同一组权重，切换需重启控制器</td></tr>
+      <tr><td>适配平台</td><td>Unitree G1（配 BrainCo 灵巧手的部署形态已验证）</td></tr>
+      <tr><td>仿真后端</td><td>MuJoCo 3.14.0（默认）/ Isaac Sim 5.1（PhysX）</td></tr>
+      <tr><td>License</td><td><b>Archon Robotics License v0</b>（自有许可，覆盖 Archon 有权授权的部署代码与模型部分）；GEAR-SONIC 继承部分仍 <b>Apache-2.0</b>；权重单独分发并附模型许可（见 <a href="#license">License 与引用</a>）</td></tr>
+    </table>
+
+    <h2 id="license">License 与引用</h2>
+    <p>本发布采用<b>分层许可</b>。Archon 有权授权的部署代码和模型部分采用 <b>Archon Robotics License v0</b>（仓库 <code>LICENSES/Archon-Robotics-v0.txt</code>）：这是参照 MIT 风格条款编写的<b>自有许可</b>（不是 MIT，也未声明已获 OSI 认证），允许免费商用、修改、再分发、转授权和销售；分发时保留版权与许可声明，不要求公开自己的修改，内容按现状提供且不提供担保。当前文本<b>待法务复核</b>；「内测」描述版本成熟度，不限制商用，后续修订不追溯撤回既有授权。</p>
+    <table>
+      <tr><th>组件</th><th>许可</th><th>说明</th></tr>
+      <tr><td>源代码（Archon 自有部分）</td><td><b>Archon Robotics License v0</b></td><td>部署代码、脚本、配置、文档与测试；完整适用范围见仓库 <code>LICENSE</code></td></tr>
+      <tr><td>GEAR-SONIC 继承部分</td><td><b>Apache License 2.0</b></td><td>继承自 NVIDIA GEAR-SONIC 的文件保留上游路径说明与原始许可（仓库 <code>NOTICE</code> 与 <code>LICENSES/Apache-2.0.txt</code>；上游参考 revision <code>1e1ec4f5</code>）</td></tr>
+      <tr><td>模型权重（anchor1_g1 等）</td><td><b>随模型单独分发的模型许可</b></td><td>权重不提交 Git；单独交付时须同时提供 <code>policy/anchor1_g1/LICENSE</code> 与 <code>model_manifest.json</code>；模型来源及附加许可范围待法务复核</td></tr>
+      <tr><td>Noitom MocapApi（PNL / Axis）</td><td><b>不随包分发</b></td><td>SDK 与 Python wrapper 已从 Git 与发布包排除——未附带再分发许可；PNL / Axis 为可选输入，需自行准备获准使用的 SDK</td></tr>
+      <tr><td>MotionBricks（planner 用）</td><td>NVIDIA Open Model Agreement（模型）/ NVIDIA Sample Data Evaluation License（样例）</td><td>不随本仓库分发，从官方单独下载；不适用 Archon 源码许可，见 <a href="tutorials/sim2sim.html#planner-download">planner 模型下载</a></td></tr>
+      <tr><td>训练代码与数据集</td><td><b>不在本次发布范围内</b></td><td>本许可不授权训练代码、数据集、资产或 SDK 中未随包提供的部分</td></tr>
+    </table>
+    <ul>
+      <li>第三方组件自带许可随包保留：<code>external_dependencies/</code> 与 <code>deploy/thirdparty/</code> 内保留上游许可证与源码指纹（picosha2、cnpy、xml.h 等 MIT 组件声明见源文件）；LeRobot 数采环境保留官方 LeRobot v2.1 的完整 LICENSE（固定上游 commit <code>a445d9c9</code>）；</li>
+      <li>Isaac Sim 后端为 NVIDIA 软件，<b>首次使用需在交互终端阅读并确认其单独许可</b>（启动器不代为接受）；</li>
+      <li>TensorRT / CUDA SDK 的来源、哈希与许可证记录在 <code>.deps/sdk_manifest.json</code>；</li>
+      <li>本发布不授予使用 Archon Robotics 商标或暗示其背书的权利；第三方组件与继承部分仍适用其自身条款。</li>
+    </ul>
+    <p>引用：使用 Anchor 1 请引用配套论文（仓库 <code>CITATION.cff</code>）。<b>本发布导出与论文评测 checkpoint 的精确对应关系尚未确认</b>，不能仅凭模型名称宣称复现论文 benchmark 结果。</p>
+    <pre><code>@article{anchor1_2026,
+  title   = {Anchor 1: Precise and Stable Humanoid Control for Whole-Body Manipulation},
+  author  = {{Archon Robotics}},
+  journal = {arXiv:2611.00193},
+  year    = {2026},
+  doi     = {10.48550/arXiv.2611.00193}
+}</code></pre>
+
+    <h2>训练数据</h2>
+    <p>训练集由自有动捕数据与公开数据集组合，经左右镜像增广后共 <b>406,222 条序列、约 1.168 亿帧、1,081.4 小时</b>。全部序列经过自动化质检（漂浮、关节不连续、自碰撞、抖动、地面穿透），自有数据额外经人工回放复核：</p>
+    <table>
+      <tr><th>来源</th><th>原始序列</th><th>总时长（含镜像, h）</th><th>占比</th></tr>
+      <tr><td>自有 · CHINGMU（光学动捕）</td><td>222,400</td><td>445.16</td><td>41.17%</td></tr>
+      <tr><td>自有 · PN-LINK（惯性动捕，locomotion）</td><td>58,666</td><td>361.24</td><td>33.41%</td></tr>
+      <tr><td>自有 · Nokov（光学动捕）</td><td>7,149</td><td>29.27</td><td>2.71%</td></tr>
+      <tr><td>公开 · BONES-SEED</td><td>74,371</td><td>138.29</td><td>12.79%</td></tr>
+      <tr><td>公开 · AMASS</td><td>25,126</td><td>71.70</td><td>6.63%</td></tr>
+      <tr><td>公开 · CIRCLE</td><td>10,497</td><td>13.57</td><td>1.26%</td></tr>
+      <tr><td>公开 · OMOMO</td><td>7,859</td><td>12.94</td><td>1.20%</td></tr>
+      <tr><td>公开 · LAFAN</td><td>154</td><td>9.20</td><td>0.85%</td></tr>
+      <tr><td><b>合计</b></td><td><b>406,222</b></td><td><b>1,081.37</b></td><td><b>100%</b></td></tr>
+    </table>
+    <p>自有数据占 835.7 h（77.3%），公开数据 245.7 h（22.7%）；镜像增广贡献 393.0 h，用于缓解利手与运动方向偏好。</p>
+
+    <h2>Benchmark 构成</h2>
+    <table>
+      <tr><th>评测轨</th><th>规模</th><th>内容</th></tr>
+      <tr><td><b>In-house</b></td><td>15,342 条运动 / 3,247 个任务</td><td>标签化动捕任务：上下半身动作描述解耦组合，覆盖单侧/双臂伸展、手-脚协调、行进中手部稳定等</td></tr>
+      <tr><td><b>Public</b></td><td>2,230 条运动（3.59 h）</td><td>BONES-SEED 1,214 · CIRCLE 442 · OMOMO 474 · AMASS 100，含跑跳等高动态行为；评测序列从训练池剔除</td></tr>
+      <tr><td><b>Reachability</b></td><td>3,210 条参考</td><td>世界系固定腕部目标 × 5 种姿态（站立 / 浅蹲 / 深蹲 / 交错站姿 / 半跪），reach–hold–return 结构，考察定位精度与支撑稳定</td></tr>
+    </table>
+    <p>成功判据：腕/踝位置误差 ≤ 10 cm、姿态误差 ≤ 1 rad、其余 12 个跟踪体点 ≤ 25 cm，且全程满足。所有 benchmark 序列均不参与训练。</p>
+
+    <h2>仿真评测（MuJoCo）</h2>
+    <table>
+      <tr><th>控制器</th><th>In-house 全局 SR ↑</th><th>In-house 局部 SR ↑</th><th>Public 全局 SR ↑</th><th>Public 局部 SR ↑</th></tr>
+      <tr><td><b>Anchor 1（Global）</b></td><td><b>88.7%</b></td><td><b>88.4%</b></td><td><b>54.8%</b></td><td><b>50.2%</b></td></tr>
+      <tr><td>Anchor 1（Re-locate）</td><td>35.5%</td><td>85.0%</td><td>17.8%</td><td>48.9%</td></tr>
+      <tr><td>ScaleBFM XL（Global）</td><td>22.8%</td><td>54.9%</td><td>6.6%</td><td>22.2%</td></tr>
+      <tr><td>ScaleBFM XL（reference-forcing）</td><td>7.0%</td><td>37.7%</td><td>14.3%</td><td>29.6%</td></tr>
+      <tr><td>SONIC v1.1（G1）</td><td>10.0%</td><td>32.5%</td><td>9.3%</td><td>22.6%</td></tr>
+      <tr><td>MimicLite v1.1</td><td>11.3%</td><td>26.3%</td><td>10.8%</td><td>16.2%</td></tr>
+    </table>
+    <ul>
+      <li>行走中双臂非对称伸展的局部 SR：<b>91.2%</b>（最强基线 ScaleBFM 为 57.0%）；</li>
+      <li>Reachability 轨：Anchor 1（Global）在站立、深蹲、交错站姿等姿态组取得最高全局任务 SR，平均每运动 <b>0.06 次滑脚、0.53 次多余步</b>；</li>
+      <li>Isaac Sim 复评（技术报告 Sec. S3）结论一致，存在仿真器间差异，建议跨仿真器 + 真机评估。</li>
+    </ul>
+
+    <h2>真机评测</h2>
+    <h3>跟踪误差（Table 1，数值越低越好）</h3>
+    <table>
+      <tr><th>子集</th><th>方法</th><th>腕部全局位置 (mm)</th><th>腕部局部位置 (mm)</th><th>踝部全局位置 (mm)</th><th>踝部局部位置 (mm)</th></tr>
+      <tr><td rowspan="3">Reachability<br/>N = 51</td><td><b>Anchor 1</b></td><td><b>44.58</b></td><td><b>24.72</b></td><td><b>35.70</b></td><td><b>35.13</b></td></tr>
+      <tr><td>MimicLite v1.1（最强基线）</td><td>53.59</td><td>27.87</td><td>50.40</td><td>46.15</td></tr>
+      <tr><td>SONIC-SMPL</td><td>166.70</td><td>85.87</td><td>134.30</td><td>71.93</td></tr>
+      <tr><td rowspan="3">In-house<br/>N = 72</td><td><b>Anchor 1</b></td><td><b>75.69</b></td><td><b>29.43</b></td><td><b>70.52</b></td><td><b>27.96</b></td></tr>
+      <tr><td>MimicLite v1.1（最强基线）</td><td>105.74</td><td>25.63</td><td>115.03</td><td>52.06</td></tr>
+      <tr><td>SONIC-G1</td><td>234.37</td><td>59.36</td><td>245.01</td><td>83.16</td></tr>
+    </table>
+    <ul>
+      <li>最严格真机全局评分下，Anchor 1 相对所有受测控制器实现 <b>30%–80% 的跟踪误差下降</b>，且前视更短（0.06 s）、无需重定向；</li>
+      <li>对比同样免重定向的 SONIC-SMPL：全局腕/踝位置误差分别降低 <b>73.3% / 73.4%</b>，前视仅为其 1/3；</li>
+      <li>72 条 In-house 真机运动、10–25 cm 六档容差下 Anchor 1 总成功率均为最高，最严格容差领先最强基线 <b>41.2 个百分点</b>。</li>
+    </ul>
+
+    <h3>遥操采集效率（Table 3）</h3>
+    <table>
+      <tr><th>控制器</th><th>任务</th><th>成功演示 / 小时 ↑</th><th>采集成功率 ↑</th></tr>
+      <tr><td>SONIC v1.1 (SMPL)</td><td>踢纸箱 / 取拖鞋</td><td>9 / 41</td><td>37.50% / 68.33%</td></tr>
+      <tr><td><b>Anchor 1</b></td><td>踢纸箱 / 取拖鞋</td><td><b>43 / 62</b></td><td><b>98.03% / 97.37%</b></td></tr>
+    </table>
+
+    <h3>下游自主任务（Table 4，GR00T N1.7 微调，20 次试验）</h3>
+    <table>
+      <tr><th>控制器（模式）</th><th>接口</th><th>踢纸箱 SR ↑</th><th>取拖鞋 SR ↑</th></tr>
+      <tr><td>SONIC v1.1 (SMPL)</td><td>Motion token</td><td>0.70</td><td>0.10</td></tr>
+      <tr><td>Anchor 1*（Re-locate，编码器反馈）</td><td>稀疏参考</td><td>0.85</td><td>0.45</td></tr>
+      <tr><td>Anchor 1（Re-locate + 重建反馈）</td><td>稀疏参考</td><td>0.75</td><td>0.20</td></tr>
+      <tr><td><b>Anchor 1（Re-locate + 重建反馈）</b></td><td><b>Motion token</b></td><td><b>0.90</b></td><td><b>0.45</b></td></tr>
+    </table>
+    <p>注意：编码器反馈变体直接接受 motion token 命令时两任务成功率为 0——<b>token 接口必须配合重建目标反馈（Recon. feedback）使用</b>。</p>
+
+    <h2>架构消融要点（Table 2，In-house，MuJoCo）</h2>
+    <ul>
+      <li>解码器反馈（Anchor 1 采用）：全局 SR 70.9% → <b>88.7%</b>，局部 SR 61.7% → <b>88.4%</b>；</li>
+      <li>编码器反馈变体全局指标反而变差——反馈位置对性能有决定性影响；</li>
+      <li>Re-locate 模式局部精度与 Global 接近（85.0% / 22.3 mm），但不校正根节点累计漂移（全局误差 57.9 vs 25.5 mm）——这正是"全局信息可靠才用 Global"的定量依据；</li>
+      <li>反馈解耦的 token 在插值下保持运动结构；耦合变体插值末端明显偏离参考。</li>
+    </ul>
+
+    <h2>遥操适配范围</h2>
+    <ul>
+      <li>操作者身高 <b>165–188 cm</b>、体重 <b>50–80 kg</b> 均验证稳定；</li>
+      <li>输入设备：<b>Xsens</b>（惯性）、<b>CHINGMU</b>（光学）、<b>Noitom Perception Neuron Link</b>（有线惯性，<b>SDK 需另行自备，不随包分发</b>）、<b>PICO</b>（VR）；不同来源统一转为 H′₅ 直接输入策略，无需人体-机器人重定向；</li>
+      <li>部署侧操作者标定为硬前提：<code>teleop.py calibrate --operator NAME</code> 采集，缺标定身份会在启动控制器前拒绝，不再回退随包通用配置。</li>
+    </ul>
+
+    <h2>Limitations 限制（技术报告 Sec. 3.2）</h2>
+    <ul>
+      <li>评测仅覆盖单一人形 embodiment，跨形态迁移未验证；</li>
+      <li>稀疏运动学目标不显式描述物体几何、接触力或抓取稳定性——精确跟踪本身不保证物体交互成功；</li>
+      <li>重建分支仍是跟踪误差来源之一，重建目标与供给目标之间仍存在精度差距；</li>
+      <li>Global 模式要求可靠的机器人根节点定位，见<a href="tutorials/real-robot.html#motion-token">部署教程的使用红线</a>；</li>
+      <li>2026-11-12 部署验收：anchor1 + global + reference 组合在 MuJoCo 出现跟踪失稳（Isaac 同组合正常），原因未定，见 <a href="tutorials/sim2sim.html#replay">Sim2Sim 验收矩阵</a>。</li>
+    </ul>
+
+    <div class="admonition danger">
+      <div class="adm-title">🛑 安全</div>
+      <p>模型输出必须经由底层控制器与关节限位、力矩限制执行；真机部署必须配备物理急停并遵循<a href="tutorials/real-robot.html">部署五要点</a>。模型为研究用途发布，不构成任何商用安全认证。</p>
+    </div>
+
+    <div class="pager">
+      <a href="index.html"><span class="pg-label">← 上一页</span><span class="pg-title">首页 · 模型架构</span></a>
+      <a class="next" href="installation.html"><span class="pg-label">下一页 →</span><span class="pg-title">Installation 安装指南</span></a>
+    </div>
+
+    <div class="footer">
+      <span>© 2026 ArchonRobotics · Anchor 1 Documentation</span>
+      <span>Code: <a href="https://github.com/your-org/anchor-whole-body-manipulation/blob/main/LICENSES/Archon-Robotics-v0.txt" target="_blank" rel="noopener">Archon Robotics License v0</a> · Weights: 随模型单独分发并附模型许可</span>
+    </div>
+  </main>
+</div>
+
+<script src="js/main.js"></script>
+</body>
+</html>
