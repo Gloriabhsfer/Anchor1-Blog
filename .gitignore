@@ -6,3 +6,5 @@ __pycache__/
 .docs-token
 .docs-server.pid
 .docs-server.log
+.docs-tunnel.log
+.docs-tunnel-url
