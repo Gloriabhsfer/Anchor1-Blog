@@ -8,7 +8,7 @@ PNL 需要 Noitom MocapApi，Pico、Planner 和离线回放无需此 SDK。
 
 从 [Noitom MocapApi 仓库](https://github.com/pnmocap/MocapApi)或 [Noitom 支持](https://noitom.com/serviceinfo.html?id=1)获取与主机平台匹配的 SDK 包，包含 Python wrapper 与原生库。仓库的可选依赖检查要求 Python wrapper 为 `mocap-api==0.1.1`，它与原生 SDK 版本不同。
 
-SDK 独立于本项目源码和资源包提供，使用与再分发遵循供应方条款；来源说明见 [NOTICE](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/NOTICE)。
+SDK 独立于本项目源码和资源包提供，使用与再分发遵循供应方条款；来源说明见 [NOTICE](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/NOTICE)。
 
 ## 安装与检查
 

@@ -1,8 +1,5 @@
 """Build the checked-in Markdown as the version-matched documentation site."""
 from pathlib import Path
-import os
-import re
-from urllib.parse import quote, unquote, urlsplit
 
 DOCS = Path(__file__).resolve().parent
 ROOT = DOCS.parent
@@ -19,13 +16,7 @@ language = "en"
 myst_enable_extensions = ["colon_fence", "deflist"]
 myst_heading_anchors = 6
 myst_fence_as_directive = ["mermaid"]
-exclude_patterns = [
-    "build", "_build", "_static/**", "_templates/**",
-    # Removed website sections: retain repository sources, omit pages and search entries.
-    "troubleshooting*.md", "validation*.md", "contributing*.md", "site-maintenance*.md",
-    # Source-only maintainer records: not rendered, copied or search-indexed.
-    "anchor_1_release_v0_validation*.md", "planner_pnl_release*.md", "beta_delivery_checklist*.md", "releasing*.md", "beta_testing*.md",
-]
+exclude_patterns = ["build", "_build", "_static/**", "_templates/**"]
 templates_path = ["_templates"]
 html_sidebars = {"**": ["anchor-brand.html", "icon-links.html",
                          "search-button-field.html", "anchor-sidebar.html"]}
@@ -45,54 +36,6 @@ html_show_sourcelink = True
 html_copy_source = True
 # Mermaid diagrams are enhancement-only; the accompanying prose is authoritative.
 mermaid_version = "11.4.1"
-
-
-SOURCE_REF = "98d94cf4df16f546a1e46b2cdc98929ed408975e"
-SOURCE_REPOSITORY = "https://github.com/lzpyx/Anchor1-temp"
-
-
-def resolve_source_links(app, docname, source, link_from=None):
-    """Link source files to this revision; don't duplicate them in the site."""
-    current = DOCS / (docname + ".md")
-
-    def replace(match):
-        target = match.group(2)
-        parsed = urlsplit(target)
-        if parsed.scheme or parsed.netloc or not parsed.path or target.startswith("#"):
-            return match.group(0)
-        resolved = (current.parent / unquote(parsed.path)).resolve()
-        try:
-            relative = resolved.relative_to(ROOT)
-        except ValueError:
-            return match.group(0)
-        document = resolved.relative_to(DOCS).as_posix() if resolved.is_relative_to(DOCS) else None
-        rendered = (document is not None and document.endswith(".md")
-                    and document[:-3] in app.env.found_docs)
-        if rendered and link_from is not None:
-            parent = (DOCS / (link_from + ".md")).parent
-            target = quote(os.path.relpath(resolved, parent), safe="/")
-            if parsed.fragment:
-                target += "#" + parsed.fragment
-            return match.group(1) + target + match.group(3)
-        if rendered or (document and document.startswith("_static/")):
-            return match.group(0)
-        if not resolved.exists():
-            return match.group(0)  # Keep missing paths visible to Sphinx/checks.
-        if not SOURCE_REF:
-            raise ValueError("Set DOCS_SOURCE_REF to the source commit when building an archive")
-        url = f"{SOURCE_REPOSITORY}/blob/{quote(SOURCE_REF, safe='')}/{quote(relative.as_posix(), safe='/')}"
-        if parsed.fragment:
-            url += "#" + parsed.fragment
-        return match.group(1) + url + match.group(3)
-
-    # These docs use standard inline Markdown links, also inside table cells.
-    source[0] = re.sub(r"(\]\()([^\s)]+)(\))", replace, source[0])
-
-
-def resolve_include_links(app, relative_path, parent_docname, source):
-    """Rebase included documentation links and preserve source-file links."""
-    resolve_source_links(app, Path(relative_path).with_suffix("").as_posix(), source,
-                         link_from=parent_docname)
 
 
 def language_navigation(app, pagename, templatename, context, doctree):
@@ -120,6 +63,4 @@ def language_navigation(app, pagename, templatename, context, doctree):
 
 
 def setup(app):
-    app.connect("source-read", resolve_source_links)
-    app.connect("include-read", resolve_include_links)
     app.connect("html-page-context", language_navigation, priority=100)

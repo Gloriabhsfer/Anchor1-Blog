@@ -22,7 +22,6 @@ bash scripts/isaac_sim/anchor_1_release_v0_reconstruct_offline.sh --motion-file 
 
 Alternatively pass `--isaac-python PATH --isaac-asset PATH`. A window opens by default; `--headless` disables it. Entries select anchor_1_release_v0, V7 and global; override coordinates with `--frame relocate`. Offline loads one H′ NPZ and automatically prepares standing: wait for `READY_FOR_OFFLINE`, press A to play or B to return to standing. To choose another motion, stop and relaunch with a different recording. Stop with Ctrl+C or `./run.sh scripts/teleop.py stop`; inspect with `./run.sh scripts/teleop.py status`. Replace `_offline.sh` with `_planner.sh` / `_teleop.sh` / `_pnl.sh` and omit motion selection to change input. Prepare the Planner resources and, for live input, current Pico/PNL calibration using the corresponding input guide.
 
-These are current-model revalidation entries. Older-model Isaac results are not current-model passes; see [recorded acceptance scope](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/docs/anchor_1_release_v0_validation.md).
 
 ## Live Pico wear testing
 
@@ -205,7 +204,7 @@ Outputs include:
 
 ## Vulkan startup failures
 
-For `Failed to create any GPU devices`, check that the NVIDIA Vulkan ICD can load `libGLX_nvidia.so.0` and matching dependencies. A working `nvidia-smi` does not prove Vulkan works. A previous driver installation with `--no-opengl-files` omitted Vulkan/RTX graphics libraries; GPU selection or `VK_ICD_FILENAMES` cannot supply missing libraries. Install full graphics components matching the loaded kernel driver; do not mix versions.
+For `Failed to create any GPU devices`, check that the NVIDIA Vulkan ICD can load `libGLX_nvidia.so.0` and matching dependencies. A working `nvidia-smi` does not prove Vulkan works. Installing a driver with `--no-opengl-files` omits Vulkan/RTX graphics libraries; GPU selection or `VK_ICD_FILENAMES` cannot supply missing libraries. Install full graphics components matching the loaded kernel driver; do not mix versions.
 
 Use packages matching the current machine; do not reuse an old host's fixed-version repair paths.
 

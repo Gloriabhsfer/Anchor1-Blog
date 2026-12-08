@@ -33,7 +33,7 @@ The diagram shows the main data flow; the exact tensors and their packing order 
 | Decoder | Output | `feedback_selected_near` | `[1, 180]` | Targets selected for feedback |
 | Decoder | Output | `feedback_error` | `[1, 144]` | Tracking errors against the selected targets |
 
-Shapes are from the packaged [model contract](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/policy/anchor_1_release_v0/feedback_contract.json); the [observation configuration](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/policy/anchor_1_release_v0/observation_config.yaml) defines input assembly. Keep these files with their matching ONNX models.
+Shapes are from the packaged [model contract](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/policy/anchor_1_release_v0/feedback_contract.json); the [observation configuration](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/policy/anchor_1_release_v0/observation_config.yaml) defines input assembly. Keep these files with their matching ONNX models.
 
 ## Input layout
 
@@ -111,7 +111,7 @@ a = clip(action, -20, 20)
 q_target[i] = default_angles[i] + action_scale[i] * a[joint_map[i]]
 ```
 
-The result is a joint-position target in radians. The mapping, scales and default angles are defined in [policy parameters](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/deploy/src/g1/g1_deploy_onnx_ref/include/policy_parameters.hpp). Runtime transitions may further smooth the target before output checks and motor commands.
+The result is a joint-position target in radians. The mapping, scales and default angles are defined in [policy parameters](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/deploy/src/g1/g1_deploy_onnx_ref/include/policy_parameters.hpp). Runtime transitions may further smooth the target before output checks and motor commands.
 
 Action history stores the **clipped action in model order**, before mapping, scaling or adding default angles. In recorded datasets, the field named `action` instead holds the 64-value motion token; the 29-value policy action and joint target use separate columns. See [Data formats and APIs](integration.md).
 

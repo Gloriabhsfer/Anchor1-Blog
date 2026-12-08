@@ -20,13 +20,13 @@ orphan: true
 | 连接头显并使用手柄 | [Pico 遥操作](pico.zh.md) |
 | 在实时跟随与 Planner 之间切换 | [模式切换](mode_switching.zh.md) |
 | 录制数值示范 | [数据采集](data_collection.zh.md) |
-| 自己或让 agent 适配数采 | [API 接入指南](integration.zh.md) · [Agent 规则](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/AGENTS.md) |
+| 自己或让 agent 适配数采 | [API 接入指南](integration.zh.md) · [Agent 规则](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/AGENTS.md) |
 
 ## 如何阅读
 
 从**开始使用**按顺序读到快速开始；在**使用指南**中选择输入类型，各输入页都按准备工作、仿真部署、真机部署的顺序说明；**技术参考**用于查接口、坐标和配置。每页顶部可切换中英文，左侧可搜索和跳转。
 
-[项目介绍](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/README.md) · [研究项目页](https://www.archon.tech/research/anchor1) · [模型资源](https://huggingface.co/ArchonRobotics/anchor)
+[项目介绍](overview.zh.md) · [研究项目页](https://www.archon.tech/research/anchor1) · [模型资源](https://huggingface.co/ArchonRobotics/anchor)
 
 ```{toctree}
 :hidden:

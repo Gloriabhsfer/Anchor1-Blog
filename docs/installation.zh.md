@@ -5,16 +5,16 @@
 ## 获取源码
 
 ```bash
-git clone https://github.com/lzpyx/Anchor1-temp.git
+git clone --branch release/anchor_1_release_v0 --single-branch https://github.com/lzpyx/Anchor1-temp.git
 cd Anchor1-temp
 ```
 
-协同内测时使用交付的精确代码版本，并记录 `git rev-parse HEAD`。默认模型为 `anchor_1_release_v0`。
+后续部署命令均在克隆的代码仓库根目录执行，默认模型为 `anchor_1_release_v0`。
 
 ## 准备资源与平台依赖
 
 1. 安装 [Policy、Planner 和 Assets](resources.zh.md)。该页提供一键下载、SHA256 校验和离线安装说明。
-2. 按[依赖](dependencies.zh.md)及 [`config/runtime_resources.json`](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/config/runtime_resources.json)准备 SDK／原生库。三个 HF 包**不包含完整平台工具链**；setup 需要匹配的 CycloneDDS、Unitree SDK 和 XRoboToolkit binding 源码／库。
+2. 按[依赖](dependencies.zh.md)及 [`config/runtime_resources.json`](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/config/runtime_resources.json)准备 SDK／原生库。三个 HF 包**不包含完整平台工具链**；setup 需要匹配的 CycloneDDS、Unitree SDK 和 XRoboToolkit binding 源码／库。
 3. 按[官方说明](https://docs.astral.sh/uv/getting-started/installation/)安装 `uv`，准备与目标运行时兼容的 NVIDIA 驱动；`scripts/setup.sh` 创建 Python 3.10 环境。
 
 缺少 SDK 时先补齐，再执行 setup。模型和 assets 下载完成不等于全新机器已能部署。

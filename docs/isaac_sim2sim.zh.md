@@ -33,12 +33,11 @@ bash scripts/isaac_sim/anchor_1_release_v0_reconstruct_offline.sh --motion-file 
 按对应输入指南准备 Planner 资源，使用实时输入时还需完成当前操作者的 Pico / PNL 标定。
 
 以上为当前模型的复验入口，不将旧模型的 Isaac 结果算作新模型已通过。
-当前模型实际完成范围见[验收记录](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/docs/anchor_1_release_v0_validation.zh.md)。
 
 ## 穿戴 Pico 实时测试
 
 实时入口复用 `teleop.py`、Pico 标定、生产 C++ 控制器和 A/B 按键流程，将模拟器替换为 Isaac。
-先按部署 README 完成 XRoboToolkit 和 Pico 标定；在 release 根目录执行：
+先按 [Pico 指南](pico.zh.md)完成 XRoboToolkit 安装和标定，再在代码仓库根目录执行：
 
 ```bash
 # 更新过 C++ 源码后构建一次；采集环境尚未安装时执行 setup_collection。

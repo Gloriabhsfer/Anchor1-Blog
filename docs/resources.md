@@ -6,7 +6,7 @@
 
 ## Install the release resources
 
-The archives are uploaded to [ArchonRobotics/anchor](https://huggingface.co/ArchonRobotics/anchor). This code pins revision `c04b5c865c83315ed39ee931a7c63db21638f2a9` in `config/resource_downloads.json`; it never silently follows a moving `main`.
+Download the archives from [ArchonRobotics/anchor](https://huggingface.co/ArchonRobotics/anchor). The installer selects the matching version from `config/resource_downloads.json`.
 
 Run from the root of the matching code checkout:
 
@@ -43,7 +43,7 @@ python3 scripts/download_resources.py --verify-only
 
 This mode does not install missing resources, but may download archives needed for verification.
 
-The pinned Policy archive predates the Apache-2.0 license update. The installer verifies its original metadata against `release.policy_metadata` in `config/resource_downloads.json`, then keeps the current checkout's LICENSE, README and model manifest. Weight/configuration hashes remain unchanged. For separate redistribution, include the current model license and manifest plus applicable upstream notices; do not treat the old archive as a newly licensed standalone delivery.
+The installer preserves the code checkout's model license and manifest. When redistributing weights, include those files and the applicable upstream notices.
 
 ## Asset package layout
 
@@ -78,11 +78,10 @@ The policy archive has 10 files; Planner has four; Assets has 491 files and one 
 | Model ONNX, fixture, configuration, contract, FK and license | Policy archive; source-owned files must match the current checkout |
 | Planner model and three companion files | Planner archive; see [Planner setup](planner.md) |
 | Shared FK, scenes, meshes and startup references | Assets archive, in the layout above |
-| Nine default H′ offline motions | Included in Git; [motion library](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/data/offline/anchor_1_release_v0/README.md) |
+| Nine default H′ offline motions | Included in Git; [motion library](motion_library.md) |
 | PNL / Pico SDK and platform libraries | Prepare separately for the chosen input; [dependencies](dependencies.md), [PNL SDK](noitom_sdk.md), [Pico](pico.md) |
 | Python environment, controller and TensorRT engines | Install/build on the target; [operating guide](installation.md) |
 | Personal calibration and recordings | Generated locally; calibrate for the current operator |
 
 A successful resource install is not full deployment acceptance. Complete platform setup and compilation, then use the selected launcher's `--validate-only` entry before operation. TensorRT engines are intentionally absent from these archives and must be built/validated on the target.
 
-The complete resource assembler in [releasing](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/docs/releasing.md) also expects separately supplied SDK/platform files. These three archives alone do not satisfy that full manifest.

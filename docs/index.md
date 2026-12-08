@@ -16,13 +16,13 @@ Read [Installation](installation.md) and [Download Resources](resources.md), the
 | Connect a headset and use its buttons | [Pico teleoperation](pico.md) |
 | Switch live tracking and Planner | [Switching modes](mode_switching.md) |
 | Record numerical demonstrations | [Data collection](data_collection.md) |
-| Adapt collection APIs with your own code or agent | [Integration guide](integration.md) · [Agent rules](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/AGENTS.md) |
+| Adapt collection APIs with your own code or agent | [Integration guide](integration.md) · [Agent rules](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/AGENTS.md) |
 
 ## How to read these docs
 
 Read **Getting Started** in order. Pick an input under **User Guide**; each input guide covers preparation, simulation deployment and hardware deployment in that order. Use **Reference** for interfaces, coordinates and configuration. Switch languages at the top of each page and use sidebar search to find a command or topic.
 
-[Repository introduction](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/README.md) · [Research project](https://www.archon.tech/research/anchor1) · [Models and assets](https://huggingface.co/ArchonRobotics/anchor)
+[Repository introduction](overview.md) · [Research project](https://www.archon.tech/research/anchor1) · [Models and assets](https://huggingface.co/ArchonRobotics/anchor)
 
 ```{toctree}
 :hidden:

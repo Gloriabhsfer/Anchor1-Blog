@@ -5,7 +5,7 @@
 Data collection is optional. Install its environment only when saving LeRobot datasets; normal teleoperation and offline replay do not require it.
 
 To adapt your own numeric sensors, collection loop or storage, start with the
-[API integration guide](integration.md) and [AGENTS.md collection rules](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/AGENTS.md).
+[API integration guide](integration.md) and [AGENTS.md collection rules](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/AGENTS.md).
 They include runnable writer round-trip and extension examples, and identify the
 device input and clock alignment that your adapter must implement.
 
@@ -32,9 +32,9 @@ bash scripts/setup_collection.sh
 ./run_collection.sh scripts/verify_collection.py --report reports/collection_environment.json
 ```
 
-Deployment still uses `scripts/setup.sh` and `run.sh`. The collection environment writes datasets; it does not run robot inference. Its lock targets Linux x86_64 / CPython 3.10.19. See the [collection dependency lock](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/requirements-collection.md) for pinned dependencies and official source provenance.
+Deployment still uses `scripts/setup.sh` and `run.sh`. The collection environment writes datasets; it does not run robot inference. Its lock targets Linux x86_64 / CPython 3.10.19. See the [collection dependency lock](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/requirements-collection.md) for pinned dependencies and official source provenance.
 
-Follow the [deployment instructions](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/README.md) to start Pico input, the MuJoCo bridge, and the production controller. Use the current `anchor_1_release_v0` feedback model with `--publish-sparse-diagnostics` (passed by the managed launcher); other models need a matching diagnostic contract. After starting the policy and enabling input streaming, use another terminal:
+Follow the [deployment instructions](installation.md) to start Pico input, the MuJoCo bridge, and the production controller. Use the current `anchor_1_release_v0` feedback model with `--publish-sparse-diagnostics` (passed by the managed launcher); other models need a matching diagnostic contract. After starting the policy and enabling input streaming, use another terminal:
 
 ```bash
 ./run_collection.sh scripts/record_pico.py \

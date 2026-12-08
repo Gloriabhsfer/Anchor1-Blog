@@ -9,7 +9,7 @@ The collection tools save numeric state, motion tokens and policy diagnostics in
 These APIs are a **reference implementation for custom S0 / Anchor numeric collection**.
 This checkout uses the `anchor_1_release_v0` model identity and `deploy.*` Python imports;
 do not reuse model paths from an older S0 checkout. Ask your agent to read the root
-[AGENTS.md collection rules](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/AGENTS.md), then choose an integration layer below.
+[AGENTS.md collection rules](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/AGENTS.md), then choose an integration layer below.
 These are reusable APIs, not a general SDK for arbitrary robots and sensors.
 
 | Requirement | Reuse | Implement in your project |
@@ -25,11 +25,11 @@ The writer accepts custom numeric features but currently sets `robot_type="unitr
 A different robot requires explicit model, joint-mapping and writer-metadata changes
 and validation; renaming features is insufficient.
 
-Source entry points: [writer](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/deploy/utils/data_collection/lerobot_writer.py),
-[FrameBuilder and extensions](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/deploy/utils/data_collection/pico_collection.py),
-[complete recording loop](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/scripts/record_pico.py),
-[numeric format example](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/examples/lerobot_body_example.py), and
-[extension example](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/examples/collection_extension.py).
+Source entry points: [writer](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/deploy/utils/data_collection/lerobot_writer.py),
+[FrameBuilder and extensions](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/deploy/utils/data_collection/pico_collection.py),
+[complete recording loop](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/scripts/record_pico.py),
+[numeric format example](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/examples/lerobot_body_example.py), and
+[extension example](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/examples/collection_extension.py).
 Run commands from the repository root. `run_collection.sh` fixes its working directory
 and `PYTHONPATH`; put your module at an importable location inside the checkout or
 install it through your collection dependency lock. An external `PYTHONPATH` is not retained.
@@ -158,7 +158,7 @@ The factory takes no arguments. Extension names must begin with `observation.ext
 
 ### Run the extension before connecting hardware
 
-The [complete factory example](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/examples/collection_extension.py) adds three
+The [complete factory example](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/examples/collection_extension.py) adds three
 columns: a synthetic tick value, validity and a producer timestamp. Its metadata
 declares `synthetic=true`; it does not connect a sensor. First generate
 `reports/runs/collection_source/collection_stream.jsonl` using the
@@ -215,7 +215,7 @@ should consume sidecar data from the same capture using explicit tick/clock mapp
 returns `(frame, SampleContext)`. The builder is stateful and checks duplicate
 inference/session identity; use a separate instance per deployment session.
 
-Start from the loop in [record_pico.py](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/scripts/record_pico.py) and retain these responsibilities:
+Start from the loop in [record_pico.py](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/scripts/record_pico.py) and retain these responsibilities:
 
 | Event | Caller responsibility |
 | --- | --- |
@@ -232,7 +232,7 @@ frame**: ASCII `robot_config` or `g1_debug` immediately followed by a MessagePac
 without a delimiter. Offline JSONL uses `{"topic":"robot_config|g1_debug","data":{...}}`.
 Prefer reusing `source_messages()`; do not assume multipart framing or enable CONFLATE
 to conceal dropped ticks. Refer to the current producer,
-[contract implementation](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/deploy/utils/data_collection/pico_collection.py) and
+[contract implementation](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/deploy/utils/data_collection/pico_collection.py) and
 [field reference](data_collection.md) for complete field definitions.
 
 ## Acceptance and agent task template
@@ -245,7 +245,7 @@ core values only; **it does not call extension factories again**. Compare auxili
 fields against your own sensor/sidecar recordings separately.
 
 Only recordings retaining the full compatible contract can use
-[replay_lerobot.py](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/examples/replay_lerobot.py) for model consistency checks. It
+[replay_lerobot.py](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/examples/replay_lerobot.py) for model consistency checks. It
 reuses recorded proprioception; it does not accept arbitrary custom schemas or
 validate auxiliary sensors, a new closed-loop physics rollout or real-time behavior.
 
@@ -263,4 +263,4 @@ Reuse the core contract where applicable. Deliver a hardware-free round-trip che
 then state device adaptation work and verification still outstanding.
 ```
 
-Changes to feature dimensions, units or ordering require a new dataset. Additional collection dependencies belong in `requirements-collection.in`; follow the [lockfile instructions](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/requirements-collection.md) to update the collection environment.
+Changes to feature dimensions, units or ordering require a new dataset. Additional collection dependencies belong in `requirements-collection.in`; follow the [lockfile instructions](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/requirements-collection.md) to update the collection environment.

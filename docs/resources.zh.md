@@ -6,7 +6,7 @@
 
 ## 安装发布资源
 
-资源已上传到 [ArchonRobotics/anchor](https://huggingface.co/ArchonRobotics/anchor)。本代码通过 `config/resource_downloads.json` 固定 revision `c04b5c865c83315ed39ee931a7c63db21638f2a9`，不会静默跟随变化的 `main`。
+资源从 [ArchonRobotics/anchor](https://huggingface.co/ArchonRobotics/anchor) 下载，安装器按 `config/resource_downloads.json` 选择配套版本。
 
 在匹配代码版本的仓库根目录执行：
 
@@ -43,7 +43,7 @@ python3 scripts/download_resources.py --verify-only
 
 此模式不安装缺失资源，但可能下载用于校验的压缩包。
 
-当前固定版本的 Policy 压缩包早于 Apache-2.0 许可更新。安装器按 `config/resource_downloads.json` 的 `release.policy_metadata` 校验包内旧元数据，再保留当前源码的 LICENSE、README 和模型清单；权重及推理配置的哈希不变。单独分发权重时应附带当前模型许可、清单和适用的上游声明，不能把旧压缩包直接视为已更新许可的独立交付物。
+安装器保留代码仓库中的模型许可和清单。单独分发权重时，请随附这些文件及适用的上游声明。
 
 ## 资源包布局
 
@@ -78,11 +78,10 @@ Policy 包含 10 个文件，Planner 包含 4 个文件，Assets 包含 491 个�
 | 模型 ONNX、数值数据、配置、contract、FK 和许可 | Policy 包；源码自带的文件必须与当前代码一致 |
 | Planner 模型和三个配套文件 | Planner 包；见 [Planner 配置](planner.zh.md) |
 | 公共 FK、场景、网格和启动参考动作 | Assets 包，按上方布局安装 |
-| 默认 9 个 H′ offline 动作 | 已包含在 Git；见[动作库](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/data/offline/anchor_1_release_v0/README.zh.md) |
+| 默认 9 个 H′ offline 动作 | 已包含在 Git；见[动作库](motion_library.zh.md) |
 | PNL / Pico SDK 和平台运行库 | 按输入源另行准备；见[依赖](dependencies.zh.md)、[PNL SDK](noitom_sdk.zh.md)、[Pico](pico.zh.md) |
 | Python 环境、控制器和 TensorRT 引擎 | 在目标机安装/构建；见[操作手册](installation.zh.md) |
 | 个人标定与录制 | 本地产生；按当前操作者标定 |
 
 资源安装成功不等于完整部署验收。完成平台安装与编译，再执行所选启动入口的 `--validate-only`，之后才能操作。三个包不包含 TensorRT 引擎，须在目标机编译和验收。
 
-[发布说明](https://github.com/lzpyx/Anchor1-temp/blob/98d94cf4df16f546a1e46b2cdc98929ed408975e/docs/releasing.zh.md)中的完整资源组装器还需要单独提供的 SDK/平台文件；这三个包不能单独满足完整清单。
