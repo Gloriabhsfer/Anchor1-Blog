@@ -84,4 +84,3 @@ The policy archive has 10 files; Planner has four; Assets has 491 files and one 
 | Personal calibration and recordings | Generated locally; calibrate for the current operator |
 
 A successful resource install is not full deployment acceptance. Complete platform setup and compilation, then use the selected launcher's `--validate-only` entry before operation. TensorRT engines are intentionally absent from these archives and must be built/validated on the target.
-
