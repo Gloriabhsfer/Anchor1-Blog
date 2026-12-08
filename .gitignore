@@ -1,10 +1,6 @@
 .DS_Store
-node_modules/
-checkpoints/
-logs/
+.venv*/
 __pycache__/
-.docs-token
-.docs-server.pid
-.docs-server.log
-.docs-tunnel.log
-.docs-tunnel-url
+/docs/build/
+/docs/_build/
+/reports/

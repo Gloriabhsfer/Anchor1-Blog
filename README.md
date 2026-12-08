@@ -1,74 +1,51 @@
-# Anchor 1 — Whole-Body Manipulation 文档站（Blog）
+# Anchor 1 Documentation
 
-仿照 [NVIDIA GR00T-WholeBodyControl](https://nvlabs.github.io/GR00T-WholeBodyControl/) 结构的 Anchor 1 开源模型文档站。**纯静态 HTML / CSS / JS，零构建依赖**——不需要 npm install、不需要框架，clone 下来即可渲染。
+[English](README.md) · [中文](README.zh.md) · [Documentation source](docs/index.md)
 
-## 页面结构
+This repository builds the English and Chinese Anchor 1 documentation with Sphinx.
+The documentation is synchronized from [Anchor1-temp, release/anchor_1_release_v0](https://github.com/lzpyx/Anchor1-temp/tree/98d94cf4df16f546a1e46b2cdc98929ed408975e/docs),
+source commit `98d94cf4df16f546a1e46b2cdc98929ed408975e`.
+Code and model links point to that source revision. The two motion-library READMEs
+are included for the documentation build; model weights and recordings are not bundled.
 
-```
-index.html              首页 · News + 模型架构图（内嵌 SVG 动画，可点击链路高亮）
-model-card.html         Model Card 模卡（Archon Robotics License）
-installation.html       Installation 安装指南（含 G1 JetPack 6 刷机教程，英文）
-checkpoints.html        Hugging Face 模型下载（motion bricks / ckpt）
-quickstart.html         Quick Start（离线验证重放 + 实时仿真窗口）
-tutorials/
-├── sim2sim.html        教程 1：离线重放 / Planner / Sim2Sim 遥操验证（Isaac + MuJoCo）
-├── teleop-data.html    教程 2：遥操数据组织 + LeRobot v2.1 数采
-└── real-robot.html     教程 3：真机部署五要点 + Motion Token（global / relocate / reference / reconstruct）
-assets/                 logo（黑/白）、favicon、架构图素材、JetPack 与 PICO 配图
-css/ js/                主题（含暗色模式）与交互脚本
-serve.mjs               带访问口令的静态服务器（Node ≥ 18，无依赖）
-docs-server.sh          macOS 常驻内网服务脚本（launchd）
-```
+## Preview locally
 
-## 如何渲染 / 预览（三种方式）
-
-### 方式 1：直接打开（最简单）
-
-双击 `index.html` 即可。纯静态页面，无构建步骤，所有样式脚本均为本地相对路径引用。
-
-### 方式 2：本地静态服务器（推荐）
+Use Python 3.11 or newer, from this repository root:
 
 ```bash
-# Python（无需任何安装）
-python3 -m http.server 8321
-# 打开 http://localhost:8321/
-
-# 或 Node（带访问口令，适合共享）
-node serve.mjs --port 8321
-# 打开 http://localhost:8321/?token=<口令>
-# 口令通过环境变量 AWBM_TOKEN 设置，未设置时自动生成并打印在终端
+python3.11 -m venv .venv-docs
+.venv-docs/bin/python -m pip install -r docs/requirements.txt
+.venv-docs/bin/python -m sphinx -W --keep-going -b html -d docs/build/doctrees docs docs/build/html
+.venv-docs/bin/python scripts/check_docs_site.py docs/build/html
+.venv-docs/bin/python -m http.server 8321 --bind 127.0.0.1 --directory docs/build/html
 ```
 
-### 方式 3：内网常驻共享（macOS）
+Open http://127.0.0.1:8321/. The default language is English; each page links to Chinese.
 
-```bash
-./docs-server.sh install   # 注册 launchd 常驻服务，开机自启
-./docs-server.sh url       # 打印稳定的 .local 内网地址（含 token）
-./docs-server.sh status    # 查看运行状态
-./docs-server.sh stop      # 停止
-```
+## Publish to GitHub Pages
 
-同事访问 `./docs-server.sh url` 打印的地址即可（mDNS 主机名，不随 DHCP 漂移）。
+1. In **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source.
+2. Open **Actions → documentation → Run workflow**, select `main`, and check
+   **Publish reviewed documentation to GitHub Pages**.
+3. Run the workflow. The successful `publish` job displays the deployed website URL.
+4. If deployment is blocked by environment rules, allow `main` in the `github-pages` environment.
 
-## 部署到 GitHub Pages
+Pushes and pull requests build and check the site and upload a `documentation-preview`
+artifact. Publishing requires the manual `publish` input. Only generated
+`docs/build/html/` is deployed.
 
-仓库已带 `.github/workflows/pages.yml`：push 到 `main` 后，在仓库 **Settings → Pages → Source 选 GitHub Actions** 即自动发布。`.nojekyll` 已就位，无需其他配置。
+## Updating the documentation
 
-## 素材再生成
-
-- `assets/logo-*.png`、`favicon.png`：由原始 logo 经 `make_logo.py`（另存于工作区）重着色生成；
-- `assets/arch-skel.png`、`arch-robot.png`：从 `assets/anchor1-arch.png`（技术报告架构图）裁剪、抠白底得到；
-- `assets/jetpack-*.jpg`：引自 NVIDIA GR00T-WholeBodyControl 文档站（刷机教程配图）；
-- `assets/pico-tracker-*.jpg`：PICO 体感追踪器 App 配置截图。
-
-## 发布前待替换的占位符
-
-- `your-org/anchor-whole-body-manipulation` → 真实代码仓库地址
-- `your-org/anchor-wbm` → 真实 Hugging Face 仓库 ID
-- 模卡中的评测数字、Checkpoint 文件大小、下载链接
+Sync public documentation and its assets from a selected source release. Update
+this README's source revision and `SOURCE_REF` in `docs/conf.py` together; code links
+must use the source commit, not this documentation repository's commit. Keep links
+to code, configuration and model files pointed at the source repository. Sync the
+two included motion-library READMEs when their source changes. Build and run the link
+checker before publishing. Internal review reports and delivery records stay outside
+this documentation repository.
 
 ## License
 
-站点与文档：Apache-2.0；模型权重：Archon Robotics License（详见 Model Card 页）。
-
-> 内部审阅用，公测确认前请勿外发。
+Archon documentation uses [Apache-2.0](LICENSE). Attribution is retained in
+[NOTICE](NOTICE) and [asset credits](docs/_static/ASSET_CREDITS.txt).
+Model, asset and SDK terms are documented in the source repository and their own deliveries.
