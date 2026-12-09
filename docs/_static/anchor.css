@@ -147,3 +147,37 @@ html[data-theme="dark"] {
   height: clamp(12rem, 28vw, 22rem);
   object-position: center;
 }
+
+/* Keep the mist-blue highlight translucent without fading its text. */
+html[data-theme] {
+  --anchor-highlight-bg: rgb(155 183 201 / 50%);
+  --anchor-highlight-ink: #294b63;
+  --pst-color-secondary: var(--anchor-highlight-ink);
+  --pst-color-secondary-highlight: var(--anchor-highlight-ink);
+  --pst-color-secondary-bg: var(--anchor-highlight-bg);
+  --pst-color-accent: var(--anchor-highlight-ink);
+  --pst-color-accent-bg: var(--anchor-highlight-bg);
+  --pst-color-inline-code: var(--anchor-highlight-ink);
+  --pst-color-inline-code-links: var(--anchor-highlight-ink);
+  --pst-color-target: var(--anchor-highlight-bg);
+  --bs-highlight-bg: var(--anchor-highlight-bg);
+}
+html[data-theme="dark"] {
+  --anchor-highlight-ink: #edf5fa;
+}
+code.literal {
+  background-color: var(--anchor-highlight-bg);
+  border-color: transparent;
+}
+::selection {
+  background-color: var(--anchor-highlight-bg);
+  color: var(--pst-color-text-base);
+}
+html[data-theme] .highlight .hll,
+html[data-theme] .highlight .linenos.special {
+  background-color: var(--anchor-highlight-bg);
+  color: var(--pst-color-text-base);
+}
+html[data-theme] .highlight :is(.k, .kc, .kd, .kn, .kp, .kr, .ne, .ow, .na) {
+  color: var(--anchor-highlight-ink);
+}
