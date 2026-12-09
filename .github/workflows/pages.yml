@@ -35,11 +35,11 @@ jobs:
           name: documentation-preview
           path: docs/build/html
       - uses: actions/upload-pages-artifact@v3
-        if: (github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Restore text colors and publish mist-blue icon hover')
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
         with:
           path: docs/build/html
   publish:
-    if: (github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Restore text colors and publish mist-blue icon hover')
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
     needs: build
     runs-on: ubuntu-22.04
     permissions:
