@@ -13,6 +13,24 @@ cd anchor
 
 ## 准备资源与平台依赖
 
+```{warning}
+**G1 真机部署前，必须先将机器人机载 Orin 刷机到 JetPack 6.2，再准备运行环境依赖。**
+
+**请先完成 [NVIDIA G1 JetPack 6.2 刷机教程](https://nvlabs.github.io/GR00T-WholeBodyControl/references/jetpack6.html)。** 教程包含 NVMe 镜像写入和 Orin 模块刷写两个部分。刷机前请备份机器人数据并确认目标 SSD，镜像写入会覆盖其内容。此要求针对 G1 机载 Orin，x86 仿真电脑不需要刷 JetPack。
+```
+
+**前置要求（Prerequisites）**
+
+运行机器人前，完成以下引用的安装前置要求：
+
+> 1. **已完成 [Installation Guide](https://nvlabs.github.io/GR00T-WholeBodyControl/getting_started/installation_deploy.html)** —— 已安装 TensorRT、克隆仓库并完成 C++ 部署程序构建。
+
+NVIDIA 指南用于参考平台环境准备；Anchor 的仓库和构建命令以本页为准，版本要求见[依赖说明](dependencies.zh.md)。
+
+```{warning} 安全警告（Safety Warning）
+机器人可能造成危险。请确保周围有清晰的安全区域，并安排安全操作员在键盘前随时准备触发急停。使用本软件的风险由使用者自行承担；作者和贡献者不对使用或误用本项目造成的任何损坏、伤害或损失负责。
+```
+
 1. 安装 [Policy、Planner 和 Assets](resources.zh.md)。该页提供一键下载、SHA256 校验和离线安装说明。
 2. 按[依赖](dependencies.zh.md)及 [`config/runtime_resources.json`](https://github.com/ArchonRobotics/anchor/blob/main/config/runtime_resources.json)准备 SDK／原生库。三个 HF 包**不包含完整平台工具链**；setup 需要匹配的 CycloneDDS、Unitree SDK 和 XRoboToolkit binding 源码／库。
 3. 按[官方说明](https://docs.astral.sh/uv/getting-started/installation/)安装 `uv`，准备与目标运行时兼容的 NVIDIA 驱动；`scripts/setup.sh` 创建 Python 3.10 环境。

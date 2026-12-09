@@ -13,6 +13,24 @@ Run deployment commands from the cloned code repository. The default model is `a
 
 ## Prepare resources and platform dependencies
 
+```{warning}
+**G1 onboard deployment requires flashing the robot's Orin to JetPack 6.2 before preparing the runtime dependencies.**
+
+**Follow the [NVIDIA G1 JetPack 6.2 flashing tutorial](https://nvlabs.github.io/GR00T-WholeBodyControl/references/jetpack6.html).** It covers the NVMe image and Orin module flashing steps. Back up the robot's data and confirm the target SSD before flashing, because writing the image overwrites its contents. This requirement applies to the G1 onboard Orin, not an x86 simulation PC.
+```
+
+**Prerequisites**
+
+Before running the robot, complete the installation prerequisites referenced below:
+
+> 1. **Completed the [Installation Guide](https://nvlabs.github.io/GR00T-WholeBodyControl/getting_started/installation_deploy.html)** — TensorRT is installed, the repo is cloned, and the C++ deployment is built.
+
+Use the NVIDIA guide as the platform-setup reference. For Anchor, use the repository and build commands on this page and the versions in [Dependencies](dependencies.md).
+
+```{warning} Safety Warning
+Robots can be dangerous. Ensure a clear safety zone, keep a safety operator ready to trigger an emergency stop in front of the keyboard, and use this software at your own risk. The authors and contributors are not responsible for any damage, injury, or loss caused by use or misuse of this project.
+```
+
 1. Install [Policy, Planner and Assets](resources.md). The resource guide covers one-command download, SHA256 verification and offline installation.
 2. Prepare the native SDK/library files listed in [Dependencies](dependencies.md) and [`config/runtime_resources.json`](https://github.com/ArchonRobotics/anchor/blob/main/config/runtime_resources.json). The three HF archives do **not** contain the complete platform toolchain. In particular, setup expects the matching CycloneDDS, Unitree SDK and XRoboToolkit binding sources/libraries.
 3. Install `uv` using its [official instructions](https://docs.astral.sh/uv/getting-started/installation/) and an NVIDIA driver compatible with the target runtime. `scripts/setup.sh` creates a Python 3.10 environment.
