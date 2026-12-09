@@ -120,3 +120,30 @@ html[data-theme="dark"] {
   fill: var(--anchor-diagram-line) !important;
   stroke: var(--anchor-diagram-line) !important;
 }
+
+/* Give tutorial image tables equal columns and aligned, uncropped images. */
+.bd-article table:has(img:is([src*="/pn-link-"], [src*="/pico-"])) {
+  width: 100%;
+  table-layout: fixed;
+}
+.bd-article table:has(img:is([src*="/pn-link-"], [src*="/pico-"])) th,
+.bd-article table:has(img:is([src*="/pn-link-"], [src*="/pico-"])) td {
+  vertical-align: middle;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.bd-article table:has(img:is([src*="/pn-link-"], [src*="/pico-"])) td p {
+  margin: 0;
+}
+.bd-article img:is([src*="/pn-link-"], [src*="/pico-"]) {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 28rem;
+  object-fit: contain;
+  margin-inline: auto;
+}
+.bd-article table img:is([src*="/pn-link-"], [src*="/pico-"]) {
+  height: clamp(12rem, 28vw, 22rem);
+  object-position: center;
+}
