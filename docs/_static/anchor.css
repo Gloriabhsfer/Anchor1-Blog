@@ -148,25 +148,38 @@ html[data-theme="dark"] {
   object-position: center;
 }
 
-/* Scope the mist-blue hover treatment to icon controls. */
-html :is(.pst-navbar-icon, .bd-header-article .btn, .sidebar-toggle,
-         .search-button-field, .copybtn, #pst-back-to-top) {
-  --anchor-icon-hover: rgb(155 183 201 / 50%);
-  --pst-color-secondary: var(--anchor-icon-hover);
-  --pst-color-accent: var(--anchor-icon-hover);
+/* Shared hover palette for all pages; keep text/code highlight colors intact. */
+html[data-theme] {
+  --anchor-hover-bg: rgb(155 183 201 / 50%);
+  --anchor-hover-ink: #4e7188;
+  --pst-color-table-row-hover-bg: var(--anchor-hover-bg);
+  --pst-color-link-hover: var(--anchor-hover-ink);
+  --pst-color-accent: var(--anchor-hover-bg);
 }
-html :is(.pst-navbar-icon, .bd-header-article .btn, .sidebar-toggle,
+html[data-theme="dark"] {
+  --anchor-hover-ink: #b6cfdf;
+}
+
+/* Icon controls share the same palette as table/image hover states. */
+html :is(.pst-navbar-icon, .bd-header-article .btn,
+         .bd-header-article .dropdown-item, .sidebar-toggle,
+         .search-button-field, .copybtn, #pst-back-to-top) {
+  --pst-color-secondary: var(--anchor-hover-bg);
+  --pst-color-accent: var(--anchor-hover-bg);
+}
+html :is(.pst-navbar-icon, .bd-header-article .btn,
+         .bd-header-article .dropdown-item, .sidebar-toggle,
          .search-button-field, .copybtn, #pst-back-to-top):is(:hover, :focus-visible) {
-  background-color: var(--anchor-icon-hover);
+  background-color: var(--anchor-hover-bg);
   color: var(--pst-color-text-base);
 }
 html .pst-navbar-icon:hover::before {
-  border-bottom-color: var(--anchor-icon-hover);
+  border-bottom-color: var(--anchor-hover-bg);
 }
 html .search-button-field:hover {
-  box-shadow: 0 0 0 .1875rem var(--anchor-icon-hover);
+  box-shadow: 0 0 0 .1875rem var(--anchor-hover-bg);
 }
 /* The theme forces this button's hover background to be transparent. */
 html .bd-header-article .theme-switch-button:is(:hover, :focus-visible) {
-  background-color: var(--anchor-icon-hover) !important;
+  background-color: var(--anchor-hover-bg) !important;
 }
