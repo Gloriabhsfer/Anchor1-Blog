@@ -16,7 +16,7 @@ Read [Installation](installation.md) and [Download Resources](resources.md), the
 | Connect a headset and use its buttons | [Pico teleoperation](pico.md) |
 | Switch live tracking and Planner | [Switching modes](mode_switching.md) |
 | Record numerical demonstrations | [Data collection](data_collection.md) |
-| Adapt collection APIs with your own code or agent | [Integration guide](integration.md) · [Agent rules](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/AGENTS.md) |
+| Adapt collection APIs with your own code or agent | [Integration guide](integration.md) · [Agent rules](https://github.com/ArchonRobotics/anchor/blob/main/AGENTS.md) |
 
 ## How to read these docs
 

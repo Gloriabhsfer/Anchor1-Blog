@@ -33,7 +33,7 @@ flowchart TB
 | Decoder | 输出 | `feedback_selected_near` | `[1, 180]` | 实际选用于反馈的目标 |
 | Decoder | 输出 | `feedback_error` | `[1, 144]` | 针对所选目标的跟踪误差 |
 
-维度以模型包内的[模型合同](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/policy/anchor_1_release_v0/feedback_contract.json)为准，[观测配置](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/policy/anchor_1_release_v0/observation_config.yaml)定义输入组装方式。这些文件与对应 ONNX 模型成套使用。
+维度以模型包内的[模型合同](https://github.com/ArchonRobotics/anchor/blob/main/policy/anchor_1_release_v0/feedback_contract.json)为准，[观测配置](https://github.com/ArchonRobotics/anchor/blob/main/policy/anchor_1_release_v0/observation_config.yaml)定义输入组装方式。这些文件与对应 ONNX 模型成套使用。
 
 ## 输入组成
 
@@ -111,7 +111,7 @@ a = clip(action, -20, 20)
 q_target[i] = default_angles[i] + action_scale[i] * a[joint_map[i]]
 ```
 
-结果为弧度制的目标关节角。映射、缩放系数和默认角度定义在[策略参数](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/deploy/src/g1/g1_deploy_onnx_ref/include/policy_parameters.hpp)中。运行时的状态过渡还可能对目标进行平滑，再经过输出检查生成电机命令。
+结果为弧度制的目标关节角。映射、缩放系数和默认角度定义在[策略参数](https://github.com/ArchonRobotics/anchor/blob/main/deploy/src/g1/g1_deploy_onnx_ref/include/policy_parameters.hpp)中。运行时的状态过渡还可能对目标进行平滑，再经过输出检查生成电机命令。
 
 动作历史保存的是**模型顺序下的限幅后动作**，尚未进行关节映射、缩放或添加默认角度。录制数据集中的 `action` 字段则保存 64 维 motion token，29 维策略动作与关节目标使用独立列，见[数据格式与 API](integration.zh.md)。
 

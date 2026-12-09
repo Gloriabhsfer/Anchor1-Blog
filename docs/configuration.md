@@ -10,7 +10,7 @@ The `anchor_1_release_v0` launchers select the policy, input source and runtime 
 | --- | --- |
 | `policy/anchor_1_release_v0/observation_config.yaml` | Model observation layout, feedback and FK settings |
 | `config/pnl.json`, `config/pico.json` | Current operator calibration, generated locally |
-| [Planner configuration](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/config/planner_v52.json) | Planner model paths and tuning |
+| [Planner configuration](https://github.com/ArchonRobotics/anchor/blob/main/config/planner_v52.json) | Planner model paths and tuning |
 | `config/model_runtime_defaults.json` | Engine recipe selected by model identity |
 | `config/resource_downloads.json` | HF revision and archive checksums used by the downloader |
 | `config/runtime_resources.json` | Resource paths and file identities used by verification tools |

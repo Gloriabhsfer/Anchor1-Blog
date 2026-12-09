@@ -15,7 +15,7 @@ and LeRobot data collection.
 | Record demonstrations or adapt the collection API | [Data collection](docs/data_collection.md) · [Integration](docs/integration.md) |
 | Prepare hardware operation | [Hardware](docs/hardware.md) |
 
-Deployment commands run in the [code repository](https://github.com/lzpyx/Anchor1-temp/tree/release/anchor_1_release_v0).
+Deployment commands run in the [code repository](https://github.com/ArchonRobotics/anchor).
 This repository contains the documentation website.
 
 ## Preview locally

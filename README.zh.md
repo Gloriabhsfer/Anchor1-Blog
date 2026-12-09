@@ -14,7 +14,7 @@
 | 录制示范或适配数采 API | [数据采集](docs/data_collection.zh.md) · [API 接入](docs/integration.zh.md) |
 | 准备真机操作 | [真机准备](docs/hardware.zh.md) |
 
-部署命令在[代码仓库](https://github.com/lzpyx/Anchor1-temp/tree/release/anchor_1_release_v0)中执行，
+部署命令在[代码仓库](https://github.com/ArchonRobotics/anchor)中执行，
 本仓库用于维护和发布文档站。
 
 ## 本地预览

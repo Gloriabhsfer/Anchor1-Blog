@@ -10,7 +10,7 @@
 | --- | --- |
 | `policy/anchor_1_release_v0/observation_config.yaml` | 模型观测布局、反馈与 FK 设置 |
 | `config/pnl.json`、`config/pico.json` | 本机生成的当前操作者标定 |
-| [Planner 配置](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/config/planner_v52.json) | Planner 模型路径与调参设置 |
+| [Planner 配置](https://github.com/ArchonRobotics/anchor/blob/main/config/planner_v52.json) | Planner 模型路径与调参设置 |
 | `config/model_runtime_defaults.json` | 按模型身份选择引擎配方 |
 | `config/resource_downloads.json` | 下载脚本使用的 HF revision 与压缩包校验和 |
 | `config/runtime_resources.json` | 验证工具使用的资源路径与文件身份 |

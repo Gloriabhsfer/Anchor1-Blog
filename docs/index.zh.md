@@ -20,7 +20,7 @@ orphan: true
 | 连接头显并使用手柄 | [Pico 遥操作](pico.zh.md) |
 | 在实时跟随与 Planner 之间切换 | [模式切换](mode_switching.zh.md) |
 | 录制数值示范 | [数据采集](data_collection.zh.md) |
-| 自己或让 agent 适配数采 | [API 接入指南](integration.zh.md) · [Agent 规则](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/AGENTS.md) |
+| 自己或让 agent 适配数采 | [API 接入指南](integration.zh.md) · [Agent 规则](https://github.com/ArchonRobotics/anchor/blob/main/AGENTS.md) |
 
 ## 如何阅读
 

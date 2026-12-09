@@ -8,8 +8,8 @@ Follow [Installation](installation.md) for setup commands. This page lists the e
 
 | Purpose | Environment | Version source |
 | --- | --- | --- |
-| Deployment and MuJoCo | `.venv`, Python 3.10 | [requirements.lock](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/requirements.lock) |
-| Data collection, optional | `.venv_collect` | [requirements-collection.lock](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/requirements-collection.lock); [collection setup](data_collection.md) |
+| Deployment and MuJoCo | `.venv`, Python 3.10 | [requirements.lock](https://github.com/ArchonRobotics/anchor/blob/main/requirements.lock) |
+| Data collection, optional | `.venv_collect` | [requirements-collection.lock](https://github.com/ArchonRobotics/anchor/blob/main/requirements-collection.lock); [collection setup](data_collection.md) |
 | Isaac Sim, optional | Separate Isaac Python | [Isaac setup](isaac_sim2sim.md) |
 
 MuJoCo replay, Planner and teleoperation use the deployment environment. Install the collection or Isaac environment only for those features.

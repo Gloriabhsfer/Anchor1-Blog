@@ -29,4 +29,4 @@ The encoder produces motion tokens; the decoder combines them with robot state a
 
 The PNL/Pico shortcuts support [switching to Planner in one session](mode_switching.md). Planner generates references; Anchor's policy tracks them. Neither Planner nor offline replay needs human calibration.
 
-Research context: [project page](https://www.archon.tech/research/anchor1), [paper](https://arxiv.org/abs/2611.00193). Package terms and attribution: [LICENSE](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/LICENSE), [NOTICE](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/NOTICE) and the [model card](deploy_models.md).
+Research context: [project page](https://www.archon.tech/research/anchor1), [paper](https://arxiv.org/abs/2611.00193). Package terms and attribution: [LICENSE](https://github.com/ArchonRobotics/anchor/blob/main/LICENSE), [NOTICE](https://github.com/ArchonRobotics/anchor/blob/main/NOTICE) and the [model card](deploy_models.md).

@@ -29,4 +29,4 @@ Encoder 生成动作 token，Decoder 结合机器人状态与跟踪反馈输出�
 
 PNL/Pico 快捷入口支持[同一会话内切换 Planner](mode_switching.zh.md)。Planner 生成参考，Anchor 策略跟踪；Planner 和离线回放均无需人体标定。
 
-研究背景：[项目页](https://www.archon.tech/research/anchor1)、[论文](https://arxiv.org/abs/2611.00193)。许可与来源见 [LICENSE](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/LICENSE)、[NOTICE](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/NOTICE) 和[模型卡](deploy_models.zh.md)。
+研究背景：[项目页](https://www.archon.tech/research/anchor1)、[论文](https://arxiv.org/abs/2611.00193)。许可与来源见 [LICENSE](https://github.com/ArchonRobotics/anchor/blob/main/LICENSE)、[NOTICE](https://github.com/ArchonRobotics/anchor/blob/main/NOTICE) 和[模型卡](deploy_models.zh.md)。

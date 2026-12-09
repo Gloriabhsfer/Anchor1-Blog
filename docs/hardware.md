@@ -16,15 +16,15 @@ bash scripts/build_cpp.sh production
 
 ## Select the host and interface
 
-Connect to the deployment host and enter the repository root. Replace `ROBOT_USER`, `ROBOT_HOST` and `/path/to/Anchor1-temp` with your user, address and checkout path. Skip SSH if already on that host.
+Connect to the deployment host and enter the repository root. Replace `ROBOT_USER`, `ROBOT_HOST` and `/path/to/anchor` with your user, address and checkout path. Skip SSH if already on that host.
 
 ```bash
 ssh ROBOT_USER@ROBOT_HOST
-cd /path/to/Anchor1-temp
+cd /path/to/anchor
 ip -br link
 ```
 
-For example, a host with user `unitree` at `172.16.16.121` and checkout `/home/unitree/code/Anchor1-temp` would use `ssh unitree@172.16.16.121` and `cd /home/unitree/code/Anchor1-temp`.
+For example, a host with user `unitree` at `172.16.16.121` and checkout `/home/unitree/code/anchor` would use `ssh unitree@172.16.16.121` and `cd /home/unitree/code/anchor`.
 
 Replace `ROBOT_IFACE` in the commands below with the interface connected to the robot's control network, for example `enP8p1s0`. Use `ip -br link` to check available names and confirm which interface is physically connected to that network. The example address, path and interface are not fixed requirements.
 

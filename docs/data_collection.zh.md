@@ -4,7 +4,7 @@
 
 数据采集是可选功能。仅在需要保存 LeRobot 数据集时安装数采环境；普通遥操和离线回放不需要它。
 
-要接入自己的数值传感器、采集循环或存储系统，先看 [API 接入指南](integration.zh.md)和 [AGENTS.md 数采规则](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/AGENTS.md)。指南包含可运行的 writer 回读与扩展工厂示例，以及用户需要实现的设备读取和时钟对齐边界。
+要接入自己的数值传感器、采集循环或存储系统，先看 [API 接入指南](integration.zh.md)和 [AGENTS.md 数采规则](https://github.com/ArchonRobotics/anchor/blob/main/AGENTS.md)。指南包含可运行的 writer 回读与扩展工厂示例，以及用户需要实现的设备读取和时钟对齐边界。
 
 
 Isaac/MuJoCo 离线回放的新旧模型数采请使用 [sim2sim 的 LeRobot 入口](isaac_sim2sim.zh.md#采集为-lerobot)。
@@ -27,7 +27,7 @@ bash scripts/setup_collection.sh
 ./run_collection.sh scripts/verify_collection.py --report reports/collection_environment.json
 ```
 
-部署环境仍使用 `scripts/setup.sh` 和 `run.sh`。采集环境负责数据写入，不在其中安装或运行机器人推理。数采锁面向 Linux x86_64 / CPython 3.10.19；固定依赖与官方源码来源见[数采依赖锁](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/requirements-collection.md)。
+部署环境仍使用 `scripts/setup.sh` 和 `run.sh`。采集环境负责数据写入，不在其中安装或运行机器人推理。数采锁面向 Linux x86_64 / CPython 3.10.19；固定依赖与官方源码来源见[数采依赖锁](https://github.com/ArchonRobotics/anchor/blob/main/requirements-collection.md)。
 
 先按[部署说明](installation.zh.md)启动 Pico 输入、MuJoCo bridge 与生产控制器。控制器使用当前 `anchor_1_release_v0` feedback 模型和 `--publish-sparse-diagnostics`（统一启动器自动传入）；其他模型需提供匹配的诊断合同。在控制器中启动策略并启用输入 streaming 后，另开终端：
 

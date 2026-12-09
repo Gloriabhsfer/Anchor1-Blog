@@ -5,8 +5,8 @@
 ## Get the source
 
 ```bash
-git clone --branch release/anchor_1_release_v0 --single-branch https://github.com/lzpyx/Anchor1-temp.git
-cd Anchor1-temp
+git clone https://github.com/ArchonRobotics/anchor.git
+cd anchor
 ```
 
 Run deployment commands from the cloned code repository. The default model is `anchor_1_release_v0`.
@@ -14,7 +14,7 @@ Run deployment commands from the cloned code repository. The default model is `a
 ## Prepare resources and platform dependencies
 
 1. Install [Policy, Planner and Assets](resources.md). The resource guide covers one-command download, SHA256 verification and offline installation.
-2. Prepare the native SDK/library files listed in [Dependencies](dependencies.md) and [`config/runtime_resources.json`](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/config/runtime_resources.json). The three HF archives do **not** contain the complete platform toolchain. In particular, setup expects the matching CycloneDDS, Unitree SDK and XRoboToolkit binding sources/libraries.
+2. Prepare the native SDK/library files listed in [Dependencies](dependencies.md) and [`config/runtime_resources.json`](https://github.com/ArchonRobotics/anchor/blob/main/config/runtime_resources.json). The three HF archives do **not** contain the complete platform toolchain. In particular, setup expects the matching CycloneDDS, Unitree SDK and XRoboToolkit binding sources/libraries.
 3. Install `uv` using its [official instructions](https://docs.astral.sh/uv/getting-started/installation/) and an NVIDIA driver compatible with the target runtime. `scripts/setup.sh` creates a Python 3.10 environment.
 
 If a required SDK is missing, resolve it before setup. Models and assets alone do not make a clean machine deployment-ready.

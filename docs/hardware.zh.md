@@ -16,15 +16,15 @@ bash scripts/build_cpp.sh production
 
 ## 选择主机与网卡
 
-连接部署主机并进入仓库根目录。将 `ROBOT_USER`、`ROBOT_HOST` 和 `/path/to/Anchor1-temp` 替换为实际用户、主机地址和仓库路径；已在目标主机终端时无需 SSH：
+连接部署主机并进入仓库根目录。将 `ROBOT_USER`、`ROBOT_HOST` 和 `/path/to/anchor` 替换为实际用户、主机地址和仓库路径；已在目标主机终端时无需 SSH：
 
 ```bash
 ssh ROBOT_USER@ROBOT_HOST
-cd /path/to/Anchor1-temp
+cd /path/to/anchor
 ip -br link
 ```
 
-例如，主机为 `172.16.16.121`、用户为 `unitree`、仓库位于 `/home/unitree/code/Anchor1-temp` 时，对应命令为 `ssh unitree@172.16.16.121` 和 `cd /home/unitree/code/Anchor1-temp`。
+例如，主机为 `172.16.16.121`、用户为 `unitree`、仓库位于 `/home/unitree/code/anchor` 时，对应命令为 `ssh unitree@172.16.16.121` 和 `cd /home/unitree/code/anchor`。
 
 将下文的 `ROBOT_IFACE` 替换为连接机器人控制网络的网卡，例如 `enP8p1s0`。用 `ip -br link` 查看网卡名称，再根据实际接线确认使用哪一个。示例中的地址、路径和网卡名都不是固定要求。
 

@@ -8,8 +8,8 @@
 
 | 用途 | 环境 | 版本来源 |
 | --- | --- | --- |
-| 部署与 MuJoCo | `.venv`，Python 3.10 | [requirements.lock](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/requirements.lock) |
-| 数据采集，可选 | `.venv_collect` | [requirements-collection.lock](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/requirements-collection.lock)；[数采安装](data_collection.zh.md) |
+| 部署与 MuJoCo | `.venv`，Python 3.10 | [requirements.lock](https://github.com/ArchonRobotics/anchor/blob/main/requirements.lock) |
+| 数据采集，可选 | `.venv_collect` | [requirements-collection.lock](https://github.com/ArchonRobotics/anchor/blob/main/requirements-collection.lock)；[数采安装](data_collection.zh.md) |
 | Isaac Sim，可选 | 独立 Isaac Python | [Isaac 安装](isaac_sim2sim.zh.md) |
 
 MuJoCo 回放、Planner 和遥操作使用部署环境。仅在使用对应功能时安装数采或 Isaac 环境。

@@ -8,7 +8,7 @@ PNL requires Noitom MocapApi. Pico, Planner and offline replay do not need this 
 
 Get the platform-matching MocapApi package, including its Python wrapper and native libraries, from [Noitom's MocapApi repository](https://github.com/pnmocap/MocapApi) or [Noitom support](https://noitom.com/serviceinfo.html?id=1). The repository's optional dependency check expects Python wrapper `mocap-api==0.1.1`; this is distinct from the native SDK version.
 
-The SDK is supplied separately from this project's source and resource packages. Follow the vendor's usage and redistribution terms; see [NOTICE](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/NOTICE) for attribution.
+The SDK is supplied separately from this project's source and resource packages. Follow the vendor's usage and redistribution terms; see [NOTICE](https://github.com/ArchonRobotics/anchor/blob/main/NOTICE) for attribution.
 
 ## Install and verify
 

@@ -7,7 +7,7 @@
 ## 给用户和 agent 的接入入口
 
 可以把这些接口作为 **S0 / Anchor 自定义数值数采的参考实现**。本仓库使用 `anchor_1_release_v0` 模型身份和 `deploy.*` Python 路径；不要沿用旧 S0 仓库的模型路径。
-让 agent 先读根目录的 [AGENTS.md 数采规则](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/AGENTS.md)，再按下表选择接入层。代码可复用，但当前接口不是支持任意机器人和任意传感器的通用 SDK。
+让 agent 先读根目录的 [AGENTS.md 数采规则](https://github.com/ArchonRobotics/anchor/blob/main/AGENTS.md)，再按下表选择接入层。代码可复用，但当前接口不是支持任意机器人和任意传感器的通用 SDK。
 
 | 需求 | 复用入口 | 用户需要实现什么 |
 | --- | --- | --- |
@@ -19,7 +19,7 @@
 
 核心 `FrameBuilder` 合同固定为 **G1 29关节、50 Hz、feedback decoder**。writer 的数值列可自定义，但当前 `robot_type` 固定写为 `unitree_g1`。更换机器人本体需要修改并验证模型、关节映射和 writer 元数据，不能只换字段名。
 
-源代码入口：[writer](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/deploy/utils/data_collection/lerobot_writer.py)、[FrameBuilder 与扩展](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/deploy/utils/data_collection/pico_collection.py)、[完整采集循环](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/scripts/record_pico.py)、[数值格式例子](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/examples/lerobot_body_example.py)、[扩展例子](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/examples/collection_extension.py)。
+源代码入口：[writer](https://github.com/ArchonRobotics/anchor/blob/main/deploy/utils/data_collection/lerobot_writer.py)、[FrameBuilder 与扩展](https://github.com/ArchonRobotics/anchor/blob/main/deploy/utils/data_collection/pico_collection.py)、[完整采集循环](https://github.com/ArchonRobotics/anchor/blob/main/scripts/record_pico.py)、[数值格式例子](https://github.com/ArchonRobotics/anchor/blob/main/examples/lerobot_body_example.py)、[扩展例子](https://github.com/ArchonRobotics/anchor/blob/main/examples/collection_extension.py)。
 所有命令从仓库根目录运行；`run_collection.sh` 会固定工作目录和 `PYTHONPATH`。用户模块放在仓库下可导入的位置，或按自己的依赖锁安装到数采环境；仅设置外部 `PYTHONPATH` 不会被该 wrapper 保留。
 
 ## Token、动作与关节目标
@@ -137,7 +137,7 @@ PYCODE
 
 ### 先跑通扩展，再接硬件
 
-[完整工厂例子](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/examples/collection_extension.py)生成三列：合成 tick 值、有效位和生产者时间戳；`metadata.synthetic=true`，没有连接任何传感器。按[离线数采流程](data_collection.zh.md)先生成 `reports/runs/collection_source/collection_stream.jsonl`，然后运行：
+[完整工厂例子](https://github.com/ArchonRobotics/anchor/blob/main/examples/collection_extension.py)生成三列：合成 tick 值、有效位和生产者时间戳；`metadata.synthetic=true`，没有连接任何传感器。按[离线数采流程](data_collection.zh.md)先生成 `reports/runs/collection_source/collection_stream.jsonl`，然后运行：
 
 ```bash
 ./run_collection.sh scripts/record_pico.py \
@@ -169,7 +169,7 @@ PYCODE
 
 `FrameBuilder(config, include_hold=False)` 暴露 `features` 和 `metadata`；`build(packet, receive_monotonic_ns, receive_unix_ns, processing_monotonic_ns=...)` 返回 `(frame, SampleContext)`。它有状态，会检查重复推理和会话身份；每个部署会话使用自己的实例。
 
-从 [record_pico.py](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/scripts/record_pico.py) 的循环开始适配，保留以下职责：
+从 [record_pico.py](https://github.com/ArchonRobotics/anchor/blob/main/scripts/record_pico.py) 的循环开始适配，保留以下职责：
 
 | 事件 | 调用者必须做的事 |
 | --- | --- |
@@ -181,13 +181,13 @@ PYCODE
 | 保存／清理失败、其他异常 | 保留错误状态；已保存部分不能算整次成功 |
 | EOF、用户停止、episode 达到长度限制 | 按明确策略保存尾段并释放资源；参照现有 SIGINT/SIGTERM 延迟退出逻辑 |
 
-现有传输是 ZMQ SUB，默认端口5557，每条消息为**单个字节帧**：ASCII `robot_config` 或 `g1_debug` 前缀紧接 MessagePack map，无分隔符。离线 JSONL 为 `{"topic":"robot_config|g1_debug","data":{...}}`。优先复用 `source_messages()`，不要改成不兼容的 multipart 接收，也不要启用 CONFLATE 掩盖丢拍。完整字段和字节语义以当前生产者、[合同实现](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/deploy/utils/data_collection/pico_collection.py)及[字段表](data_collection.zh.md)为准。
+现有传输是 ZMQ SUB，默认端口5557，每条消息为**单个字节帧**：ASCII `robot_config` 或 `g1_debug` 前缀紧接 MessagePack map，无分隔符。离线 JSONL 为 `{"topic":"robot_config|g1_debug","data":{...}}`。优先复用 `source_messages()`，不要改成不兼容的 multipart 接收，也不要启用 CONFLATE 掩盖丢拍。完整字段和字节语义以当前生产者、[合同实现](https://github.com/ArchonRobotics/anchor/blob/main/deploy/utils/data_collection/pico_collection.py)及[字段表](data_collection.zh.md)为准。
 
 ## 接入验收与 agent 任务模板
 
 先跑无硬件的 writer 回环与扩展例子，再用真实输入测试 dtype／shape、缺失与过期、时钟／tick间断、会话切换、退出保存和官方 reader 回读。`verify_collection.py` 对完整数据集检查核心合同及所有数值列的统计；`--source-stream` 只逐值比较核心列，**不会重新调用扩展**。辅助字段应另外和自己的侧车／传感器记录对照。
 
-只有保留完整兼容合同的数据才能用 [replay_lerobot.py](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/examples/replay_lerobot.py) 检查模型推理一致性。它复用录制本体状态，不接受任意自定义 schema，也不验证外部传感器、独立闭环物理或实时性。
+只有保留完整兼容合同的数据才能用 [replay_lerobot.py](https://github.com/ArchonRobotics/anchor/blob/main/examples/replay_lerobot.py) 检查模型推理一致性。它复用录制本体状态，不接受任意自定义 schema，也不验证外部传感器、独立闭环物理或实时性。
 
 可以把以下任务交给自己的 agent；缺失的信息应由 agent 根据现有项目资料补齐，无法确定时再询问：
 
@@ -201,4 +201,4 @@ episode规则、task与新输出目录：按本项目要求填写。
 优先复用核心合同；先交付无硬件回读检查，再报告设备适配和验证缺口。
 ```
 
-字段维度、单位或顺序发生变化时创建新数据集。新增数采依赖放在 `requirements-collection.in`，按照[依赖锁说明](https://github.com/lzpyx/Anchor1-temp/blob/release/anchor_1_release_v0/requirements-collection.md)更新采集环境。
+字段维度、单位或顺序发生变化时创建新数据集。新增数采依赖放在 `requirements-collection.in`，按照[依赖锁说明](https://github.com/ArchonRobotics/anchor/blob/main/requirements-collection.md)更新采集环境。
