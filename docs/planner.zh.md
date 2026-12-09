@@ -2,7 +2,7 @@
 
 [English](planner.md) · [中文](planner.zh.md) · [文档首页](index.zh.md)
 
-> 本页说明独立 Planner 入口；PNL/Pico 会话内的切换和组合按键见[模式切换](mode_switching.zh.md)。
+> 本页说明独立 Planner 入口；PN-Link/Pico 会话内的切换和组合按键见[模式切换](mode_switching.zh.md)。
 
 Planner 根据步态和方向指令生成参考动作，由 `anchor_1_release_v0` 跟踪执行。无需头显或操作者标定。
 

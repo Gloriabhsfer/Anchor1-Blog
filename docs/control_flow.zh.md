@@ -2,7 +2,7 @@
 
 [English](control_flow.md) · [中文](control_flow.zh.md) · [文档首页](index.zh.md)
 
-本页说明受管控制器的状态和本地控制 API。启动步骤与按键见[离线回放](offline_replay.zh.md)、[Planner](planner.zh.md)、[PNL](pnl.zh.md)、[Pico](pico.zh.md)及[模式切换](mode_switching.zh.md)。
+本页说明受管控制器的状态和本地控制 API。启动步骤与按键见[离线回放](offline_replay.zh.md)、[Planner](planner.zh.md)、[PN-Link](pnl.zh.md)、[Pico](pico.zh.md)及[模式切换](mode_switching.zh.md)。
 
 ## 控制器状态与启动提示
 
@@ -25,7 +25,7 @@ JSON 的 `state` 表示控制器生命周期：
 | 提示 | 含义 |
 | --- | --- |
 | `READY_FOR_STAND` | 等待操作者请求站立 |
-| `READY_FOR_HYBRID` | PNL/Pico 会话已完成站立准备，并启用 Planner IDLE |
+| `READY_FOR_HYBRID` | PN-Link/Pico 会话已完成站立准备，并启用 Planner IDLE |
 | `SELECTING_MOTION` | 离线会话等待选择动作库中的动作 |
 | `READY_FOR_OFFLINE` | 动作已就绪，等待明确的播放请求 |
 
@@ -67,7 +67,7 @@ ssh -N -L 5559:127.0.0.1:5559 USER@CONTROLLER_HOST
 
 | 动作 | 效果 / 适用范围 |
 | --- | --- |
-| `prepare` | 准备策略站立；PNL/Pico 混合会话随后进入 Planner IDLE |
+| `prepare` | 准备策略站立；PN-Link/Pico 混合会话随后进入 Planner IDLE |
 | `start` | 启动或恢复当前输入 |
 | `pause` | 取消输入跟踪，策略已运行时返回站立 |
 | `eof` | 结束当前回放输入并返回站立 |

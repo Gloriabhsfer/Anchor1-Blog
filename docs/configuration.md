@@ -24,9 +24,9 @@ Install policy, Planner and Assets through [Download resources](resources.md). K
 | `--frame global\|relocate` | Simulation: `global`; hardware: `relocate` | All inputs; live simulation examples explicitly use `relocate` |
 | `--error-source reference\|reconstructed` | `reference` in `_reference_` launchers; `reconstructed` in `_reconstruct_` launchers | All inputs |
 | `--validate-only` | Disabled | Check the selected deployment without starting a control session |
-| `--scaler-config PATH` | `config/pnl.json` or `config/pico.json`, according to source | PNL/Pico operator profile; PNL normally regenerates the default file before each session |
-| `--udp-port PORT` | `7012` | PNL receiving port |
-| `--facing-direction Maya\|Mujoco` | `Maya` | PNL; use the same value for calibration and startup |
+| `--scaler-config PATH` | `config/pnl.json` or `config/pico.json`, according to source | PN-Link/Pico operator profile; PN-Link normally regenerates the default file before each session |
+| `--udp-port PORT` | `7012` | PN-Link receiving port |
+| `--facing-direction Maya\|Mujoco` | `Maya` | PN-Link; use the same value for calibration and startup |
 
 Coordinate semantics are in [Coordinates and calibration](coordinates.md). Feedback semantics are in [Model inputs and outputs](deploy_models.md). Changing these settings requires restarting the session.
 

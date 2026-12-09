@@ -2,7 +2,7 @@
 
 [English](planner.md) · [中文](planner.zh.md) · [Documentation](index.md)
 
-> This page describes the standalone Planner entry. For PNL/Pico session switching and button combinations, see [Switching modes](mode_switching.md).
+> This page describes the standalone Planner entry. For PN-Link/Pico session switching and button combinations, see [Switching modes](mode_switching.md).
 
 Planner generates reference motions from gait and direction commands, and `anchor_1_release_v0` tracks them. No headset or operator calibration is needed.
 

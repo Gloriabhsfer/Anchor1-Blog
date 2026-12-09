@@ -6,6 +6,22 @@ Complete [installation](installation.md) and [resource download](resources.md), 
 
 These controls apply to this repository's `anchor_1_release_v0_reference_teleop.sh` session. If using another UI, confirm that it invokes this entry point; sharing the headset receiver does not imply the same control bindings.
 
+## Put on the five trackers
+
+This tutorial uses two thigh trackers, two ankle trackers and one waist tracker.
+
+| Front | Back |
+| --- | --- |
+| ![Front](_static/teleoperation/pico-front.jpg) | ![Back](_static/teleoperation/pico-back.jpg) |
+
+1. Fit the left and right thigh and ankle trackers on their corresponding sides. Match the height and orientation of each pair, and secure the straps.
+2. Place the waist tracker at the center of the back, matching the software's waist-position setting.
+3. Keep trackers clear of clothing and prevent them from rotating or slipping during movement. **Do not reposition trackers after calibration; recalibrate if their placement changes.**
+
+| Thigh and ankle placement | Waist placement |
+| --- | --- |
+| ![Thigh and ankle placement](_static/teleoperation/pico-leg-trackers.png) | ![Waist placement](_static/teleoperation/pico-waist-tracker.png) |
+
 ## Pico receiver service
 
 The deployment host needs the **XRoboToolkit receiver** before the headset can connect. This service does not start robot control or motors.
@@ -24,6 +40,67 @@ tail -n 20 reports/pico_service.log
 The helper reuses an existing service and removes proxy variables that interfere with the listener. Do not repeatedly launch the vendor script. The default service directory is `/opt/apps/roboticsservice/`; inspect the log if port 63901 is not listening. A listening port alone does not prove headset connection or valid body tracking.
 
 Put the headset and host on mutually reachable networks, refresh the XRoboToolkit device list, connect to the host IP, complete headset-side full-body calibration and enable body data. Confirm `WORKING`, then run operator calibration below. Alternatively, run calibration first and connect while it waits for data (default timeout: 120 seconds).
+
+## Body calibration in the headset
+
+Complete this stage in the Pico software. It does not replace the Anchor operator calibration in the next section. Check body tracking first, then capture the Anchor profile.
+
+### Settings before calibration
+
+After putting on all five trackers, select **5 trackers (5 个追踪器)** and **Thigh enhancement mode (大腿增强模式)**. Set **Waist wearing position (腰部佩戴位置)** to **Directly behind (正后方)**. Confirm that the displayed tracker count and connection status match the physical setup. The screenshots show the tutorial's software version; labels may differ in your version.
+
+| Five trackers and thigh enhancement | Waist position: directly behind |
+| --- | --- |
+| ![Five trackers and thigh enhancement](_static/teleoperation/pico-five-trackers.jpg) | ![Waist position: directly behind](_static/teleoperation/pico-waist-setting.jpg) |
+
+### Follow the dynamic calibration prompts
+
+Start dynamic calibration and follow the virtual character or on-screen instructions. Keep the body upright and the trackers unobstructed. The tutorial shows standing naturally, then looking down at the ankle trackers; follow the prompts in your installed software.
+
+| Standing: software prompt | Standing: operator example |
+| --- | --- |
+| ![Standing: software prompt](_static/teleoperation/pico-stand-prompt.jpg) | ![Standing: operator example](_static/teleoperation/pico-stand.jpg) |
+
+| Look at ankle trackers: software prompt | Look at ankle trackers: operator example |
+| --- | --- |
+| ![Look at ankle trackers: software prompt](_static/teleoperation/pico-look-down-prompt.jpg) | ![Look at ankle trackers: operator example](_static/teleoperation/pico-look-down.jpg) |
+
+### Calibrate the floor
+
+Check the Avatar after calibration. If it floats above or sinks into the floor, first check the floor height in the headset's safety boundary, then use the software's floor-adjustment function.
+
+| Incorrect: above the floor | Incorrect: below the floor |
+| --- | --- |
+| ![Incorrect: above the floor](_static/teleoperation/pico-above-floor.jpg) | ![Incorrect: below the floor](_static/teleoperation/pico-below-floor.jpg) |
+
+In the illustrated interface, choose **Manually reset floor (手动重置地面)**, follow the adjustment prompt and select **Next (下一步)**. **Repeat body calibration after adjusting the floor.** Confirm that the Avatar matches the operator and the feet are at the correct height before continuing with Anchor operator calibration and teleoperation.
+
+| Manually reset the floor | Example floor-calibration pose |
+| --- | --- |
+| ![Manually reset the floor](_static/teleoperation/pico-reset-floor.jpg) | ![Example floor-calibration pose](_static/teleoperation/pico-floor-pose.jpg) |
+
+![Normal Avatar after calibration](_static/teleoperation/pico-calibrated.jpg)
+
+### Checks before teleoperation
+
+1. **Tracking:** confirm that all trackers are connected, have sufficient battery charge, are calibrated and use the tracking mode required by the receiving software. If calibration status is displayed, check that it is valid.
+2. **Placement:** check for loose straps, shifted trackers or clothing covering sensors. Recalibrate after any placement change.
+3. **Motion mapping:** in a clear space, stand naturally and slowly make small knee bends, leg lifts and turns. Check that the Avatar's left/right sides and movement directions match the operator, with no obvious floating feet, floor penetration or persistent leg twisting.
+4. **Robot state:** keep the robot in a safe state while checking mapping directions with small, slow movements before enabling robot motion.
+
+### Tracking problems and stable posture
+
+If the legs are misaligned or twisted, the Avatar moves differently from the operator, the body drifts or tracking suddenly deteriorates, **pause robot motion immediately**. Check tracker placement, connections and floor settings, then recalibrate. Confirm that the Avatar matches the operator and tracking is normal before recapturing the Anchor profile and restarting with the steps on this page. The images below show abnormal examples.
+
+| Abnormal example 1 | Abnormal example 2 |
+| --- | --- |
+| ![Abnormal example 1](_static/teleoperation/pico-abnormal-1.jpg) | ![Abnormal example 2](_static/teleoperation/pico-abnormal-2.jpg) |
+
+| Abnormal example 3 | Abnormal example 4 |
+| --- | --- |
+| ![Abnormal example 3](_static/teleoperation/pico-abnormal-3.jpg) | ![Abnormal example 4](_static/teleoperation/pico-abnormal-4.jpg) |
+
+Keep the trackers fixed and unobstructed, and move smoothly within a range that lets you stand stably. Before deep squats, large turns or strides, check the mapping while the robot is not moving, then increase the motion range gradually. Pause immediately and check/recalibrate if the Avatar no longer matches the operator or tracking becomes limited or unavailable.
 
 ## Operator calibration
 
@@ -114,3 +191,5 @@ After standing preparation, both simulation and hardware use **A+X** to switch P
 Press A+B twice from IDLE to select walk, **releasing between presses**. These are command targets, not guaranteed actual speeds; this Pico entry point has no running gait. Switching/resuming Planner clears movement and resets Pico gait to IDLE. Center the sticks before choosing a gait and moving. The first direction device used after resume owns movement until the next pause; devices are not summed.
 
 For the session diagram, terminal controls and the difference between IDLE, pause and STOP, see [Switching modes](mode_switching.md). Keyboard movement controls are listed in [Planner controls](planner.md#controls).
+
+Wearing, headset calibration and troubleshooting illustrations are adapted from the [Pico teleoperation tutorial](https://dcnviwefo8ks.feishu.cn/wiki/RRcjw54xei8ZENkIDfMcDfbinzf).

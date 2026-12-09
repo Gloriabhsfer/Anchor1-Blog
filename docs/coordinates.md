@@ -13,14 +13,14 @@
 
 The generic simulation default is `global`; hardware defaults to `relocate`. The live-input simulation examples explicitly choose `relocate` to match hardware. Hardware `global` needs an independent robot root-position input; headset position alone cannot supply it.
 
-Input, feedback and frame are separate choices. Switching PNL/Pico ↔ Planner preserves the selected frame and feedback source. Changing either requires restarting the session. See [Configuration](configuration.md) for options.
+Input, feedback and frame are separate choices. Switching PN-Link/Pico ↔ Planner preserves the selected frame and feedback source. Changing either requires restarting the session. See [Configuration](configuration.md) for options.
 
 ## When to calibrate
 
 | Input | Calibration |
 | --- | --- |
-| PNL | Calibrate before each session; the capture overwrites `config/pnl.json` |
+| PN-Link | Calibrate before each session; the capture overwrites `config/pnl.json` |
 | Pico | Complete headset body calibration and capture the current operator into `config/pico.json`; repeat after operator, skeleton or device-calibration changes |
 | Planner / supplied offline motions | No operator calibration |
 
-Follow [PNL](pnl.md) or [Pico](pico.md) for capture commands and checks. Calibration scales and maps the source skeleton into the robot-compatible reference, called **H′**. Prepared offline H′ recordings already include this mapping.
+Follow [PN-Link](pnl.md) or [Pico](pico.md) for capture commands and checks. Calibration scales and maps the source skeleton into the robot-compatible reference, called **H′**. Prepared offline H′ recordings already include this mapping.

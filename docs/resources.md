@@ -79,7 +79,7 @@ The policy archive has 10 files; Planner has four; Assets has 491 files and one 
 | Planner model and three companion files | Planner archive; see [Planner setup](planner.md) |
 | Shared FK, scenes, meshes and startup references | Assets archive, in the layout above |
 | Nine default H′ offline motions | Included in Git; [motion library](motion_library.md) |
-| PNL / Pico SDK and platform libraries | Prepare separately for the chosen input; [dependencies](dependencies.md), [PNL SDK](noitom_sdk.md), [Pico](pico.md) |
+| PN-Link / Pico SDK and platform libraries | Prepare separately for the chosen input; [dependencies](dependencies.md), [PN-Link SDK](noitom_sdk.md), [Pico](pico.md) |
 | Python environment, controller and TensorRT engines | Install/build on the target; [operating guide](installation.md) |
 | Personal calibration and recordings | Generated locally; calibrate for the current operator |
 

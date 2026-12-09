@@ -12,7 +12,7 @@ Read [Installation](installation.md) and [Download Resources](resources.md), the
 | --- | --- |
 | Replay and switch prepared motions | [Offline replay](offline_replay.md) |
 | Walk using keys or a gamepad | [Planner](planner.md) |
-| Calibrate and start motion capture | [PNL teleoperation](pnl.md) |
+| Calibrate and start motion capture | [PN-Link teleoperation](pnl.md) |
 | Connect a headset and use its buttons | [Pico teleoperation](pico.md) |
 | Switch live tracking and Planner | [Switching modes](mode_switching.md) |
 | Record numerical demonstrations | [Data collection](data_collection.md) |
@@ -43,7 +43,7 @@ Quick Start <quickstart>
 Offline Replay <offline_replay>
 Motion Library <motion_library>
 Planner <planner>
-PNL Teleoperation <pnl>
+Noitom <pnl>
 Pico Teleoperation <pico>
 Switching Modes <mode_switching>
 Prepare a Hardware Session <hardware>

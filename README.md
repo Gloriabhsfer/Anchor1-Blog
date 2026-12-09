@@ -11,7 +11,7 @@ and LeRobot data collection.
 | --- | --- |
 | Install the runtime and download models | [Installation](docs/installation.md) · [Resources](docs/resources.md) |
 | Run a first simulated motion | [Quick start](docs/quickstart.md) |
-| Use Pico or PNL teleoperation | [Pico](docs/pico.md) · [PNL](docs/pnl.md) |
+| Use Pico or PN-Link teleoperation | [Pico](docs/pico.md) · [PN-Link](docs/pnl.md) |
 | Record demonstrations or adapt the collection API | [Data collection](docs/data_collection.md) · [Integration](docs/integration.md) |
 | Prepare hardware operation | [Hardware](docs/hardware.md) |
 

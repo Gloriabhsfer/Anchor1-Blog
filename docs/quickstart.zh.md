@@ -60,7 +60,7 @@ Enter 只确认选择，不会启动动作。每次播放都需要单独按开�
 | --- | --- |
 | 查看录制动作或在真机回放 | [动作库](motion_library.zh.md) · [离线回放](offline_replay.zh.md) |
 | 用键盘或手柄行走 | [Planner](planner.zh.md) |
-| 使用动捕服 | [PNL 遥操作](pnl.zh.md) |
+| 使用动捕服 | [PN-Link 遥操作](pnl.zh.md) |
 | 使用头显和手柄 | [Pico 遥操作](pico.zh.md) |
 | 切换实时跟踪与行走 | [模式切换](mode_switching.zh.md) |
 | 尝试 Isaac 或其他坐标系 | [Isaac Sim](isaac_sim2sim.zh.md) · [坐标](coordinates.zh.md) |

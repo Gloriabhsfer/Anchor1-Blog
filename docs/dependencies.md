@@ -34,7 +34,7 @@ The Python and C++ ONNX Runtime versions are separate. MuJoCo's Python package a
 
 | Input | Additional dependency |
 | --- | --- |
-| PNL | [Noitom MocapApi](noitom_sdk.md) in `.venv`, plus Axis Studio |
+| PN-Link | [Noitom MocapApi](noitom_sdk.md) in `.venv`, plus Axis Studio |
 | Pico | [XRoboToolkit receiver and Python bindings](pico.md) for the host platform |
 | Planner / offline replay | Policy, Planner and Assets as applicable, installed by [Download resources](resources.md) |
 

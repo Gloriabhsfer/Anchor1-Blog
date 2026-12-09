@@ -2,7 +2,7 @@
 
 [English](isaac_sim2sim.md) · [中文](isaac_sim2sim.zh.md) · [Documentation](index.md)
 
-Isaac Sim is an optional simulation backend. The default [quick start](quickstart.md) uses MuJoCo and does not require an Isaac Sim installation. MuJoCo and hardware instructions are grouped by input in [Offline replay](offline_replay.md), [Planner](planner.md), [PNL](pnl.md) and [Pico](pico.md).
+Isaac Sim is an optional simulation backend. The default [quick start](quickstart.md) uses MuJoCo and does not require an Isaac Sim installation. MuJoCo and hardware instructions are grouped by input in [Offline replay](offline_replay.md), [Planner](planner.md), [PN-Link](pnl.md) and [Pico](pico.md).
 
 This entry replays prepared 50 Hz H′ motion in Isaac Sim 5.1 / PhysX using the deployment package's `anchor_offline_policy` C++ inference, FK, observations, history and PD parameters. Model selection, reference/reconstructed feedback and global/relocate coordinates match MuJoCo. No training repository or network definitions are imported. Per-tick `scripts/sim2sim_isaac.sh` validation uses no DDS; production offline/Planner/teleop entries use local loopback DDS.
 
@@ -18,9 +18,9 @@ bash scripts/isaac_sim/anchor_1_release_v0_reference_offline.sh --motion-file da
 bash scripts/isaac_sim/anchor_1_release_v0_reconstruct_offline.sh --motion-file data/offline/anchor_1_release_v0/04_squat/hprime.npz
 ```
 
-`reference` computes feedback against the recorded targets; `reconstructed` uses targets reconstructed from the motion token. Both commands select the same model and retain the playback controls and frame setting. Stop the session before changing feedback. The corresponding Planner, PNL and Pico shortcuts use the same naming.
+`reference` computes feedback against the recorded targets; `reconstructed` uses targets reconstructed from the motion token. Both commands select the same model and retain the playback controls and frame setting. Stop the session before changing feedback. The corresponding Planner, PN-Link and Pico shortcuts use the same naming.
 
-Alternatively pass `--isaac-python PATH --isaac-asset PATH`. A window opens by default; `--headless` disables it. Entries select anchor_1_release_v0, V7 and global; override coordinates with `--frame relocate`. Offline loads one H′ NPZ and automatically prepares standing: wait for `READY_FOR_OFFLINE`, press A to play or B to return to standing. To choose another motion, stop and relaunch with a different recording. Stop with Ctrl+C or `./run.sh scripts/teleop.py stop`; inspect with `./run.sh scripts/teleop.py status`. Replace `_offline.sh` with `_planner.sh` / `_teleop.sh` / `_pnl.sh` and omit motion selection to change input. Prepare the Planner resources and, for live input, current Pico/PNL calibration using the corresponding input guide.
+Alternatively pass `--isaac-python PATH --isaac-asset PATH`. A window opens by default; `--headless` disables it. Entries select anchor_1_release_v0, V7 and global; override coordinates with `--frame relocate`. Offline loads one H′ NPZ and automatically prepares standing: wait for `READY_FOR_OFFLINE`, press A to play or B to return to standing. To choose another motion, stop and relaunch with a different recording. Stop with Ctrl+C or `./run.sh scripts/teleop.py stop`; inspect with `./run.sh scripts/teleop.py status`. Replace `_offline.sh` with `_planner.sh` / `_teleop.sh` / `_pnl.sh` and omit motion selection to change input. Prepare the Planner resources and, for live input, current Pico/PN-Link calibration using the corresponding input guide.
 
 
 ## Live Pico wear testing

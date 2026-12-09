@@ -6,6 +6,22 @@
 
 本节按键适用于本仓库的 `anchor_1_release_v0_reference_teleop.sh` 会话。使用其他 UI 时，先确认它调用的是同一入口；共享 Pico 接收服务不表示共享同一套控制按键。
 
+## 穿戴五个追踪器
+
+本教程使用两个大腿追踪器、两个脚踝追踪器和一个腰部追踪器。
+
+| 正面 | 背面 |
+| --- | --- |
+| ![正面](_static/teleoperation/pico-front.jpg) | ![背面](_static/teleoperation/pico-back.jpg) |
+
+1. 左右大腿、左右脚踝的追踪器分别戴在对应位置。同组左右追踪器的高度、朝向应一致，绑带固定牢靠。
+2. 腰部追踪器佩戴在背部正中，并与软件中的“腰部佩戴位置”设置保持一致。
+3. 确保追踪器没有被衣物遮挡，运动时不会转动或滑移。**标定后不要移动追踪器；位置变化后重新标定。**
+
+| 大腿与脚踝位置 | 腰部位置 |
+| --- | --- |
+| ![大腿与脚踝位置](_static/teleoperation/pico-leg-trackers.png) | ![腰部位置](_static/teleoperation/pico-waist-tracker.png) |
+
 ## Pico 接收服务
 
 头显连接前，部署主机必须运行 **XRoboToolkit 接收服务**。它接收头显数据，不启动机器人控制或电机。
@@ -29,6 +45,67 @@ tail -n 20 reports/pico_service.log
 2. 在头显 XRoboToolkit 应用中刷新设备并连接部署主机 IP。
 3. 在头显侧完成全身追踪标定并开启身体数据发送；确认连接状态为 `WORKING`。
 4. 执行下面的操作员标定。若采用“先执行标定命令”的顺序，可在程序等待头显数据时完成前面步骤；默认等待上限为 120 秒。
+
+## 头显侧人体标定
+
+这一步在 Pico 软件中完成，不能代替下一节的 Anchor 操作员标定。先按本节检查身体追踪，再采集 Anchor 配置。
+
+### 标定前设置
+
+穿戴好五个追踪器后，选择 **“5 个追踪器”**和**“大腿增强模式”**，将**“腰部佩戴位置”设为“正后方”**。确认软件显示的追踪器数量、连接状态与实际穿戴一致。以下为本教程使用的界面，具体名称以当前软件版本为准。
+
+| 五追踪器与大腿增强模式 | 腰部佩戴位置：正后方 |
+| --- | --- |
+| ![五追踪器与大腿增强模式](_static/teleoperation/pico-five-trackers.jpg) | ![腰部佩戴位置：正后方](_static/teleoperation/pico-waist-setting.jpg) |
+
+### 按提示动态标定
+
+启动动态标定，跟随虚拟人物或界面提示完成动作。保持身体直立、追踪器无遮挡。教程示例依次为自然站立、低头看向脚踝追踪器；实际动作以当前软件提示为准。
+
+| 自然站立：界面提示 | 自然站立：动作示例 |
+| --- | --- |
+| ![自然站立：界面提示](_static/teleoperation/pico-stand-prompt.jpg) | ![自然站立：动作示例](_static/teleoperation/pico-stand.jpg) |
+
+| 看向脚踝：界面提示 | 看向脚踝：动作示例 |
+| --- | --- |
+| ![看向脚踝：界面提示](_static/teleoperation/pico-look-down-prompt.jpg) | ![看向脚踝：动作示例](_static/teleoperation/pico-look-down.jpg) |
+
+### 校准地面
+
+标定后检查虚拟人物的位置。若人物明显悬空或陷入地面，先核对头显安全区的地面高度，再使用当前软件中的地面调整功能。
+
+| 异常：悬空 | 异常：陷入地面 |
+| --- | --- |
+| ![异常：悬空](_static/teleoperation/pico-above-floor.jpg) | ![异常：陷入地面](_static/teleoperation/pico-below-floor.jpg) |
+
+在示例界面中选择**“手动重置地面”**，按提示调整后点击**“下一步”**。**调整地面后必须重新进行人体标定**，确认虚拟人物与真人姿态一致、脚部高度正常，再继续 Anchor 操作员标定和遥操作。
+
+| 手动重置地面 | 地面校准动作示例 |
+| --- | --- |
+| ![手动重置地面](_static/teleoperation/pico-reset-floor.jpg) | ![地面校准动作示例](_static/teleoperation/pico-floor-pose.jpg) |
+
+![标定后的正常虚拟人物](_static/teleoperation/pico-calibrated.jpg)
+
+### 遥操作前检查
+
+1. **追踪状态：**追踪器全部连接、电量正常、校准完成，并处于接入软件要求的追踪模式；软件若显示校准状态，应确认其有效。
+2. **穿戴：**绑带未松动、追踪器未移位或被衣物遮挡；位置变化后重新标定。
+3. **动作映射：**在安全空间内自然站立，缓慢做小幅屈膝、抬腿和转身，检查虚拟人物的左右侧、动作方向是否与真人一致；脚部不应明显悬空或穿地，腿部不应持续扭曲。
+4. **机器人状态：**保持机器人处于安全状态，在放开机器人运动前，以小幅、低速动作核对映射方向。
+
+### 异常处理与稳定姿态
+
+若出现左右腿错位、腿部扭曲、动作与真人不一致、身体漂移或追踪突然变差，**立即暂停机器人运动**。检查穿戴、连接与地面设置，重新标定；确认虚拟人物与真人一致、追踪正常后，再按本页流程重新采集 Anchor 配置并启动。下图为异常示例。
+
+| 异常示例 1 | 异常示例 2 |
+| --- | --- |
+| ![异常示例 1](_static/teleoperation/pico-abnormal-1.jpg) | ![异常示例 2](_static/teleoperation/pico-abnormal-2.jpg) |
+
+| 异常示例 3 | 异常示例 4 |
+| --- | --- |
+| ![异常示例 3](_static/teleoperation/pico-abnormal-3.jpg) | ![异常示例 4](_static/teleoperation/pico-abnormal-4.jpg) |
+
+操作时保持追踪器固定、无遮挡，动作连续且不超出能稳定站立的范围。大幅蹲下、转身或跨步前，先在机器人不动作的状态下检查映射，再逐步增加幅度。虚拟人物与真人明显不一致，或追踪受限、失效时，应立即暂停并重新检查、标定。
 
 ## 操作员标定
 
@@ -123,3 +200,5 @@ bash scripts/real/anchor_1_release_v0_reconstruct_teleop.sh ROBOT_IFACE
 每次恢复后首先操作的方向设备取得控制权，其他设备不叠加移动指令；暂停/恢复可重新选择设备。
 
 会话状态图、终端按键，以及 IDLE、暂停与 STOP 的区别见[模式切换](mode_switching.zh.md)。键盘移动操作见 [Planner 按键](planner.zh.md#按键)。
+
+穿戴、头显标定和异常示例整理自 [Pico 遥操作教程](https://dcnviwefo8ks.feishu.cn/wiki/RRcjw54xei8ZENkIDfMcDfbinzf)。

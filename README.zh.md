@@ -10,7 +10,7 @@
 | --- | --- |
 | 安装环境和下载模型 | [安装](docs/installation.zh.md) · [资源下载](docs/resources.zh.md) |
 | 运行第一个仿真动作 | [快速开始](docs/quickstart.zh.md) |
-| 使用 Pico 或 PNL 遥操作 | [Pico](docs/pico.zh.md) · [PNL](docs/pnl.zh.md) |
+| 使用 Pico 或 PN-Link 遥操作 | [Pico](docs/pico.zh.md) · [PN-Link](docs/pnl.zh.md) |
 | 录制示范或适配数采 API | [数据采集](docs/data_collection.zh.md) · [API 接入](docs/integration.zh.md) |
 | 准备真机操作 | [真机准备](docs/hardware.zh.md) |
 

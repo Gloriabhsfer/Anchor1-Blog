@@ -34,7 +34,7 @@ Python 与 C++ ONNX Runtime 版本分别管理。MuJoCo 的 Python 包与原生�
 
 | 输入 | 额外依赖 |
 | --- | --- |
-| PNL | 安装到 `.venv` 的 [Noitom MocapApi](noitom_sdk.zh.md)，以及 Axis Studio |
+| PN-Link | 安装到 `.venv` 的 [Noitom MocapApi](noitom_sdk.zh.md)，以及 Axis Studio |
 | Pico | 适配主机平台的 [XRoboToolkit 接收服务与 Python 绑定](pico.zh.md) |
 | Planner / 离线回放 | 按任务使用 policy、Planner 和 Assets，通过[下载资源](resources.zh.md)安装 |
 

@@ -2,7 +2,7 @@
 
 [English](isaac_sim2sim.md) · [中文](isaac_sim2sim.zh.md) · [文档首页](index.zh.md)
 
-Isaac Sim 是可选仿真后端。默认[快速开始](quickstart.zh.md)使用 MuJoCo，不需要安装 Isaac Sim。MuJoCo 与真机的操作按输入类型分别见[离线回放](offline_replay.zh.md)、[Planner](planner.zh.md)、[PNL](pnl.zh.md)和 [Pico](pico.zh.md)。
+Isaac Sim 是可选仿真后端。默认[快速开始](quickstart.zh.md)使用 MuJoCo，不需要安装 Isaac Sim。MuJoCo 与真机的操作按输入类型分别见[离线回放](offline_replay.zh.md)、[Planner](planner.zh.md)、[PN-Link](pnl.zh.md)和 [Pico](pico.zh.md)。
 
 此入口用 Isaac Sim 5.1 / PhysX 回放准备好的 50 Hz H′ motion，复用部署包的
 `anchor_offline_policy` C++ 推理、FK、观测、历史状态和 PD 参数。新旧模型、
@@ -23,14 +23,14 @@ bash scripts/isaac_sim/anchor_1_release_v0_reference_offline.sh --motion-file da
 bash scripts/isaac_sim/anchor_1_release_v0_reconstruct_offline.sh --motion-file data/offline/anchor_1_release_v0/04_squat/hprime.npz
 ```
 
-`reference` 使用录制提供的目标计算反馈；`reconstructed` 使用动作 token 重建目标。两条命令选择同一模型，保留相同的播放按键与坐标设置；更换反馈来源前先结束当前会话。Planner、PNL 和 Pico 的对应快捷脚本使用相同命名。
+`reference` 使用录制提供的目标计算反馈；`reconstructed` 使用动作 token 重建目标。两条命令选择同一模型，保留相同的播放按键与坐标设置；更换反馈来源前先结束当前会话。Planner、PN-Link 和 Pico 的对应快捷脚本使用相同命名。
 
 也可传 `--isaac-python PATH --isaac-asset PATH`；默认开窗，`--headless` 关闭显示。
 入口选择 anchor_1_release_v0、V7、global；`--frame relocate` 可显式覆盖。offline 一次加载一条 H′ NPZ，并自动准备站立。
 等待 `READY_FOR_OFFLINE` 后在启动终端按 A 播放、B 结束并归站。更换动作需停止会话，再选择其他录制重新启动。用 Ctrl+C 或
 `./run.sh scripts/teleop.py stop` 正常停止，`./run.sh scripts/teleop.py status` 查看状态。
 更换 `_offline.sh` 为 `_planner.sh` / `_teleop.sh` / `_pnl.sh` 可切换输入，并去掉 `--motion-file`；
-按对应输入指南准备 Planner 资源，使用实时输入时还需完成当前操作者的 Pico / PNL 标定。
+按对应输入指南准备 Planner 资源，使用实时输入时还需完成当前操作者的 Pico / PN-Link 标定。
 
 以上为当前模型的复验入口，不将旧模型的 Isaac 结果算作新模型已通过。
 

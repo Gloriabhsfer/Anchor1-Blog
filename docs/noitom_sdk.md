@@ -2,7 +2,7 @@
 
 [English](noitom_sdk.md) · [中文](noitom_sdk.zh.md) · [Documentation](index.md)
 
-PNL requires Noitom MocapApi. Pico, Planner and offline replay do not need this SDK.
+PN-Link requires Noitom MocapApi. Pico, Planner and offline replay do not need this SDK.
 
 ## Obtain the SDK
 
@@ -27,6 +27,6 @@ After [resource download](resources.md), run the SDK-inclusive environment check
 
 If import fails, check that the SDK is installed in this checkout's `.venv`, its native library matches the host architecture, and its shared-library dependencies are available.
 
-## Continue with PNL
+## Continue with PN-Link
 
-Follow [PNL teleoperation](pnl.md) to configure Axis Studio, check Avatar calibration and capture the operator profile. BVH broadcast uses **ZXY rotation, displacement enabled and UDP**. The receiver's `--facing-direction Maya` is a separate setting; use the same value for calibration and startup.
+Follow [PN-Link teleoperation](pnl.md) to configure Axis Studio, check Avatar calibration and capture the operator profile. BVH broadcast uses **ZXY rotation, displacement enabled and UDP**. The receiver's `--facing-direction Maya` is a separate setting; use the same value for calibration and startup.

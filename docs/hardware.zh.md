@@ -2,7 +2,7 @@
 
 [English](hardware.md) · [中文](hardware.zh.md) · [文档首页](index.zh.md)
 
-本页是离线回放、Planner、PNL 和 Pico 共用的真机准备步骤。先按输入类型完成仿真测试：[离线回放](offline_replay.zh.md#仿真部署)、[Planner](planner.zh.md#仿真部署)、[PNL](pnl.zh.md#仿真部署)或 [Pico](pico.zh.md#仿真部署)。
+本页是离线回放、Planner、PN-Link 和 Pico 共用的真机准备步骤。先按输入类型完成仿真测试：[离线回放](offline_replay.zh.md#仿真部署)、[Planner](planner.zh.md#仿真部署)、[PN-Link](pnl.zh.md#仿真部署)或 [Pico](pico.zh.md#仿真部署)。
 
 正常真机启动会接管控制，开始跟随前就可能运动；启动前准备好现场支撑与急停。**`--validate-only` 只检查资源与推理，不发送电机命令。**
 
@@ -53,7 +53,7 @@ chrt -f 10 true
 bash scripts/real/anchor_1_release_v0_reference_planner.sh ROBOT_IFACE --validate-only
 ```
 
-**PNL**
+**PN-Link**
 
 ```bash
 bash scripts/real/anchor_1_release_v0_reference_pnl.sh ROBOT_IFACE --validate-only
@@ -73,7 +73,7 @@ bash scripts/real/anchor_1_release_v0_reference_offline.sh ROBOT_IFACE --motion 
 
 验收会检查资源、模型数值、目标引擎和运行配置，然后退出，不创建控制会话、不启动实时输入，也不发送电机命令。离线回放命令会检查所选数据，但不会播放动作。
 
-**PNL/Pico 执行 `--validate-only` 不需要先做人体标定。**当前操作者的标定与实时身体输入会在正式启动遥操时检查。
+**PN-Link/Pico 执行 `--validate-only` 不需要先做人体标定。**当前操作者的标定与实时身体输入会在正式启动遥操时检查。
 
 每台部署主机都需执行对应验收。首次 TensorRT 引擎编译可能耗时较长，后续会复用匹配的缓存。等待检查完成；失败时保留输出中的日志和回执路径。
 
@@ -85,7 +85,7 @@ bash scripts/real/anchor_1_release_v0_reference_offline.sh ROBOT_IFACE --motion 
 | --- | --- | --- |
 | 离线回放 | 随附动作库无需人体标定 | [离线回放](offline_replay.zh.md#真机部署) |
 | Planner | 无需人体标定 | [Planner](planner.zh.md#真机部署) |
-| PNL | 每次会话前标定当前操作者 | [PNL](pnl.zh.md#真机部署) |
+| PN-Link | 每次会话前标定当前操作者 | [PN-Link](pnl.zh.md#真机部署) |
 | Pico | 连接接收服务和头显，完成当前操作者标定 | [Pico](pico.zh.md#真机部署) |
 
 各指南说明进入站立、开始输入和停止会话的具体步骤。

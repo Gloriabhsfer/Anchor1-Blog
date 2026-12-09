@@ -16,7 +16,7 @@ orphan: true
 | --- | --- |
 | 回放与切换已准备动作 | [离线回放](offline_replay.zh.md) |
 | 使用键盘或手柄行走 | [Planner](planner.zh.md) |
-| 标定并启动动捕服 | [PNL 遥操作](pnl.zh.md) |
+| 标定并启动动捕服 | [PN-Link 遥操作](pnl.zh.md) |
 | 连接头显并使用手柄 | [Pico 遥操作](pico.zh.md) |
 | 在实时跟随与 Planner 之间切换 | [模式切换](mode_switching.zh.md) |
 | 录制数值示范 | [数据采集](data_collection.zh.md) |
@@ -47,7 +47,7 @@ orphan: true
 离线回放 <offline_replay.zh>
 动作库 <motion_library.zh>
 Planner <planner.zh>
-PNL 遥操作 <pnl.zh>
+诺亦腾 <pnl.zh>
 Pico 遥操作 <pico.zh>
 模式切换 <mode_switching.zh>
 准备真机会话 <hardware.zh>
@@ -66,5 +66,5 @@ Isaac Sim 环境与回放 <isaac_sim2sim.zh>
 控制状态与协议 <control_flow.zh>
 数据格式与 API <integration.zh>
 依赖版本 <dependencies.zh>
-Noitom SDK <noitom_sdk.zh>
+诺亦腾 SDK <noitom_sdk.zh>
 ```

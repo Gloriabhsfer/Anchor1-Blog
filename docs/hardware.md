@@ -2,7 +2,7 @@
 
 [English](hardware.md) · [中文](hardware.zh.md) · [Documentation](index.md)
 
-These steps apply to offline replay, Planner, PNL and Pico. First complete the simulation section of your input guide: [offline replay](offline_replay.md#simulation-deployment), [Planner](planner.md#simulation-deployment), [PNL](pnl.md#simulation-deployment) or [Pico](pico.md#simulation-deployment).
+These steps apply to offline replay, Planner, PN-Link and Pico. First complete the simulation section of your input guide: [offline replay](offline_replay.md#simulation-deployment), [Planner](planner.md#simulation-deployment), [PN-Link](pnl.md#simulation-deployment) or [Pico](pico.md#simulation-deployment).
 
 Normal hardware startup takes control and can move the robot before tracking begins. Arrange onsite support and emergency stop before launching. **`--validate-only` checks resources and inference without sending motor commands.**
 
@@ -53,7 +53,7 @@ If it reports `Operation not permitted`, configure realtime scheduling permissio
 bash scripts/real/anchor_1_release_v0_reference_planner.sh ROBOT_IFACE --validate-only
 ```
 
-**PNL**
+**PN-Link**
 
 ```bash
 bash scripts/real/anchor_1_release_v0_reference_pnl.sh ROBOT_IFACE --validate-only
@@ -73,7 +73,7 @@ bash scripts/real/anchor_1_release_v0_reference_offline.sh ROBOT_IFACE --motion 
 
 Validation checks resources, model numerics, target engines and runtime configuration, then exits without a control session, live input or motor commands. The offline replay command checks the selected data without playing it.
 
-**PNL/Pico operator calibration is not required for `--validate-only`.** Calibration and live body input are checked when starting the actual teleoperation session.
+**PN-Link/Pico operator calibration is not required for `--validate-only`.** Calibration and live body input are checked when starting the actual teleoperation session.
 
 Run validation on each deployment host. The first TensorRT engine build can take time; later runs reuse matching caches. Wait for completion, and keep the printed logs and receipt paths if it fails.
 
@@ -85,7 +85,7 @@ After the checks pass, follow the hardware section of your input guide:
 | --- | --- | --- |
 | Offline replay | No operator calibration for the supplied motion library | [Offline replay](offline_replay.md#hardware-deployment) |
 | Planner | No operator calibration | [Planner](planner.md#hardware-deployment) |
-| PNL | Calibrate the current operator before each session | [PNL](pnl.md#hardware-deployment) |
+| PN-Link | Calibrate the current operator before each session | [PN-Link](pnl.md#hardware-deployment) |
 | Pico | Connect the receiver/headset and complete current operator calibration | [Pico](pico.md#hardware-deployment) |
 
 Those guides cover standing preparation, starting input and stopping the session.

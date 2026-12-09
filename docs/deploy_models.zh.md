@@ -10,7 +10,7 @@
 
 ```mermaid
 flowchart TB
-    Targets["运动目标<br/>离线回放 / Planner<br/>PNL / Pico"] --> Encoder["Encoder"]
+    Targets["运动目标<br/>离线回放 / Planner<br/>PN-Link / Pico"] --> Encoder["Encoder"]
     Encoder -->|64 维动作 token| Decoder["Decoder"]
     Targets -->|参考目标| Decoder
     State["机器人状态历史"] --> Decoder

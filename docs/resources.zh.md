@@ -79,7 +79,7 @@ Policy 包含 10 个文件，Planner 包含 4 个文件，Assets 包含 491 个�
 | Planner 模型和三个配套文件 | Planner 包；见 [Planner 配置](planner.zh.md) |
 | 公共 FK、场景、网格和启动参考动作 | Assets 包，按上方布局安装 |
 | 默认 9 个 H′ offline 动作 | 已包含在 Git；见[动作库](motion_library.zh.md) |
-| PNL / Pico SDK 和平台运行库 | 按输入源另行准备；见[依赖](dependencies.zh.md)、[PNL SDK](noitom_sdk.zh.md)、[Pico](pico.zh.md) |
+| PN-Link / Pico SDK 和平台运行库 | 按输入源另行准备；见[依赖](dependencies.zh.md)、[PN-Link SDK](noitom_sdk.zh.md)、[Pico](pico.zh.md) |
 | Python 环境、控制器和 TensorRT 引擎 | 在目标机安装/构建；见[操作手册](installation.zh.md) |
 | 个人标定与录制 | 本地产生；按当前操作者标定 |
 

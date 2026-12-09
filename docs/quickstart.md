@@ -60,7 +60,7 @@ For hardware preparation, validation and the launch command with your robot inte
 | --- | --- |
 | Inspect the recordings or replay on hardware | [Motion library](motion_library.md) · [Offline replay](offline_replay.md) |
 | Walk with keyboard or gamepad | [Planner](planner.md) |
-| Use a motion-capture suit | [PNL teleoperation](pnl.md) |
+| Use a motion-capture suit | [PN-Link teleoperation](pnl.md) |
 | Use a headset and controllers | [Pico teleoperation](pico.md) |
 | Switch live tracking and walking | [Switching modes](mode_switching.md) |
 | Try Isaac or another coordinate frame | [Isaac Sim](isaac_sim2sim.md) · [Coordinates](coordinates.md) |

@@ -10,7 +10,7 @@ The runtime converts motion targets into model observations. The encoder produce
 
 ```mermaid
 flowchart TB
-    Targets["Motion targets<br/>Offline replay / Planner<br/>PNL / Pico"] --> Encoder["Encoder"]
+    Targets["Motion targets<br/>Offline replay / Planner<br/>PN-Link / Pico"] --> Encoder["Encoder"]
     Encoder -->|64D motion token| Decoder["Decoder"]
     Targets -->|Reference targets| Decoder
     State["Robot state history"] --> Decoder

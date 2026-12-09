@@ -2,7 +2,7 @@
 
 [English](noitom_sdk.md) · [中文](noitom_sdk.zh.md) · [文档首页](index.zh.md)
 
-PNL 需要 Noitom MocapApi，Pico、Planner 和离线回放无需此 SDK。
+PN-Link 需要 Noitom MocapApi，Pico、Planner 和离线回放无需此 SDK。
 
 ## 获取 SDK
 
@@ -27,6 +27,6 @@ uv pip install --python .venv/bin/python --no-build-isolation --no-deps /path/to
 
 若导入失败，检查 SDK 是否安装在当前仓库的 `.venv`、原生库架构是否匹配主机，以及所需共享库是否齐全。
 
-## 继续 PNL 配置
+## 继续 PN-Link 配置
 
-按照 [PNL 遥操作](pnl.zh.md)设置 Axis Studio、检查 Avatar 标定质量并采集操作者配置。BVH 广播使用 **ZXY 旋转、勾选位移、UDP**。接收程序的 `--facing-direction Maya` 是独立设置，标定和启动时保持相同值。
+按照 [PN-Link 遥操作](pnl.zh.md)设置 Axis Studio、检查 Avatar 标定质量并采集操作者配置。BVH 广播使用 **ZXY 旋转、勾选位移、UDP**。接收程序的 `--facing-direction Maya` 是独立设置，标定和启动时保持相同值。

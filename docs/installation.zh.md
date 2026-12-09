@@ -59,7 +59,7 @@ bash scripts/build_cpp.sh production
 | --- | --- |
 | 已准备的 offline replay | 部署环境即可；无需人体标定 |
 | Planner | Planner 包与目标机引擎验收；无需人体标定 |
-| PNL | [Noitom SDK](noitom_sdk.zh.md)、Axis Studio 和[实时标定](pnl.zh.md) |
+| PN-Link | [Noitom SDK](noitom_sdk.zh.md)、Axis Studio 和[实时标定](pnl.zh.md) |
 | Pico | 平台匹配的 XRoboToolkit 接收服务与 bindings、头显设置和[实时标定](pico.zh.md) |
 
 ## 可选功能

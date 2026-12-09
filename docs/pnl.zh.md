@@ -1,10 +1,28 @@
-# PNL 遥操作
+# 诺亦腾 PN-Link 遥操作
 
 [English](pnl.md) · [中文](pnl.zh.md) · [文档首页](index.zh.md)
 
 先完成[安装](installation.zh.md)和[下载资源](resources.zh.md)，再按仿真、真机的顺序部署。所有命令均从仓库根目录执行。
 
-先安装独立的 [Noitom SDK](noitom_sdk.zh.md)。PNL 可使用终端控制，无需 Pico 手柄。
+先安装独立的 [Noitom SDK](noitom_sdk.zh.md)。PN-Link 可使用终端控制，无需 Pico 手柄。
+
+## 穿戴 PN-Link
+
+按正面、侧面和背面的示例检查穿戴位置，再开始 Axis Studio 标定。
+
+| 正面 | 侧面 | 背面 |
+| --- | --- | --- |
+| ![正面](_static/teleoperation/pn-link-front.jpg) | ![侧面](_static/teleoperation/pn-link-side.jpg) | ![背面](_static/teleoperation/pn-link-back.jpg) |
+
+1. 双臂展开时，掌背、手腕和大臂传感器应三点一线，保持同一水平。自然站立时，这三处传感器与大腿外侧传感器应处于同一竖直平面。
+2. 背部与腰部传感器应上下对齐，处于同一竖直平面。
+3. 两侧小腿传感器稍向内侧放置；自然站立时保持左右高度一致。
+
+**不要随意改变传感器位置。穿戴偏移会影响标定和遥操作；位置变化后应重新标定。**
+
+| 手臂、背部和腰部对齐 | 小腿传感器位置 |
+| --- | --- |
+| ![手臂、背部和腰部对齐](_static/teleoperation/pn-link-arm-alignment.png) | ![小腿传感器位置](_static/teleoperation/pn-link-shins.png) |
 
 ## Axis Studio BVH 广播设置
 
@@ -16,14 +34,36 @@
 | 位移 | **勾选** |
 | 协议 | **UDP** |
 | 本地 IP | Axis Studio 所在电脑上能与接收主机互通的网卡地址 |
-| 目标 IP | 运行 PNL 标定和遥操作的主机地址：仿真电脑或机器人控制主机 |
+| 目标 IP | 运行 PN-Link 标定和遥操作的主机地址：仿真电脑或机器人控制主机 |
 | 目标端口 | **7012** |
 
 本次会话的目标地址列表只保留实际接收主机，IP 按当前网络填写。
 
 ## 标定当前操作者
 
-每次开始 PNL 遥操作前，先结束已有会话，在 Axis Studio 完成人体标定。先检查软件里的 Avatar，再采集本仓库使用的操作者标定。
+每次开始 PN-Link 遥操作前，先结束已有会话，在 Axis Studio 完成人体标定。先检查软件里的 Avatar，再采集本仓库使用的操作者标定。
+
+### Axis Studio 静态与动态标定
+
+先完成 Axis Studio 的设备标定，再进行下方 Anchor 操作员配置采集。
+
+1. **静态校准：**按软件提示自然站立或坐下，保持静止，等待该步骤结束。
+2. **动态标定：**按软件中虚拟人物的提示依次完成动作。下表展示教程中的顺序，实际操作以当前软件提示为准。
+
+![静态校准：自然站立或坐姿](_static/teleoperation/pn-link-static.jpg)
+
+| 顺序与动作 | 软件提示示例 |
+| --- | --- |
+| 1. 双手合十，放在腰前（V-pose） | ![双手合十，放在腰前（V-pose）](_static/teleoperation/pn-link-v-pose.jpg) |
+| 2. 双手合十，放在胸前（B-pose） | ![双手合十，放在胸前（B-pose）](_static/teleoperation/pn-link-b-pose.jpg) |
+| 3. 按提示做 OK 手势（P-pose） | ![按提示做 OK 手势（P-pose）](_static/teleoperation/pn-link-p-pose.jpg) |
+| 4. 双臂水平展开（T-pose） | ![双臂水平展开（T-pose）](_static/teleoperation/pn-link-t-pose.jpg) |
+| 5. 自然站立（A-pose） | ![自然站立（A-pose）](_static/teleoperation/pn-link-a-pose.jpg) |
+| 6. 前后自然行走 3–4 步 | ![前后自然行走 3–4 步](_static/teleoperation/pn-link-walk.jpg) |
+
+行走时让脚和腿朝向前方，避免内八或外八。最后回到起始位置站好，等待软件提示标定成功再移动。标定后，虚拟人物应与操作者姿态一致，没有身体扭曲。
+
+![标定成功后的正常姿态](_static/teleoperation/pn-link-calibrated.jpg)
 
 ### 必须检查的 Avatar 姿态
 
@@ -40,6 +80,16 @@
 | 单膝下跪动作不稳定 | 动捕员做单膝下跪动作，检查 Avatar 的下半身骨长；应接触地面的脚或膝盖不能浮空，浮空时需调整骨长。 |
 | 俯身弯腰摸不到地 | 检查动捕员摸地时，软件里的 Avatar 是否也能摸到地面；如果不能，需要在 Axis Studio 调整骨长。 |
 | 走路滑步、踉跄 | 检查 Avatar 是否出现漂移或走路动作变形。 |
+
+**若标定后或遥操作中出现腿部扭曲、上半身漂移、身体悬空等异常，先暂停机器人运动，检查穿戴并重新标定。确认 Avatar 与真人姿态一致后，再重新采集 Anchor 操作员配置并启动。** 下图为异常示例。
+
+| 异常示例 1 | 异常示例 2 |
+| --- | --- |
+| ![异常示例 1](_static/teleoperation/pn-link-abnormal-1.jpg) | ![异常示例 2](_static/teleoperation/pn-link-abnormal-2.jpg) |
+
+| 异常示例 3 | 异常示例 4 |
+| --- | --- |
+| ![异常示例 3](_static/teleoperation/pn-link-abnormal-3.jpg) | ![异常示例 4](_static/teleoperation/pn-link-abnormal-4.jpg) |
 
 ### 任务操作时保持稳定姿态
 
@@ -61,7 +111,7 @@ Avatar 自查通过后，保持自然站姿，执行下方 3 秒骨架采集。�
 
 ## 选择反馈来源
 
-**`reference`（默认）** 使用标定映射后的 PNL 目标计算反馈；**`reconstructed`** 使用动作 token 重建目标。两种模式使用同一操作者标定和 Axis Studio 设置。需要重建反馈时，将所选仿真或真机脚本名中的 `_reference_` 换成 `_reconstruct_`。更换反馈来源前，先结束当前会话。
+**`reference`（默认）** 使用标定映射后的 PN-Link 目标计算反馈；**`reconstructed`** 使用动作 token 重建目标。两种模式使用同一操作者标定和 Axis Studio 设置。需要重建反馈时，将所选仿真或真机脚本名中的 `_reference_` 换成 `_reconstruct_`。更换反馈来源前，先结束当前会话。
 
 ## 仿真部署
 
@@ -80,7 +130,7 @@ bash scripts/mujoco/anchor_1_release_v0_reference_pnl.sh \
 ./run.sh scripts/view_sim.py
 ```
 
-仿真会自动准备策略站立并释放虚拟支撑。出现 `READY_FOR_HYBRID` 时，当前模式为 Planner IDLE。在启动终端按 **M** 开始 PNL 跟随，再按 **M** 返回 Planner。关闭查看器不会停止会话。
+仿真会自动准备策略站立并释放虚拟支撑。出现 `READY_FOR_HYBRID` 时，当前模式为 Planner IDLE。在启动终端按 **M** 开始 PN-Link 跟随，再按 **M** 返回 Planner。关闭查看器不会停止会话。
 
 ## 真机部署
 
@@ -109,7 +159,7 @@ bash scripts/real/anchor_1_release_v0_reconstruct_pnl.sh ROBOT_IFACE \
 
 启动时使用与标定相同的端口和朝向，校验和启动选择相同的反馈入口。会话内切换 Planner 保持所选反馈来源。
 
-启动器检查标定与身体输入后，停在 `READY_FOR_STAND`。按 **S / ]** 准备策略站立并进入 Planner IDLE；确认站稳后，按 **M** 开始 PNL 跟随。真机需要明确按键请求站立，仿真则自动完成；Enter 不能跳过真机站立准备。
+启动器检查标定与身体输入后，停在 `READY_FOR_STAND`。按 **S / ]** 准备策略站立并进入 Planner IDLE；确认站稳后，按 **M** 开始 PN-Link 跟随。真机需要明确按键请求站立，仿真则自动完成；Enter 不能跳过真机站立准备。
 
 ## 按键与模式切换
 
@@ -118,9 +168,11 @@ bash scripts/real/anchor_1_release_v0_reconstruct_pnl.sh ROBOT_IFACE \
 | 按键 | 行为 |
 | --- | --- |
 | `READY_FOR_STAND` 时按 **S / ]** | 真机准备站立；仿真自动完成 |
-| **M** | PNL 跟随 ↔ Planner |
+| **M** | PN-Link 跟随 ↔ Planner |
 | **O** | 暂停并回到策略站立 |
 | **Enter** | 恢复所选模式 |
 | **X / Ctrl+C** | 停止会话，进入阻尼退出 |
 
 移动按键见 [Planner 按键](planner.zh.md#按键)，状态转换和输入就绪要求见[模式切换](mode_switching.zh.md)。
+
+穿戴与 Axis Studio 标定图示整理自[诺亦腾遥操作教程](https://dcnviwefo8ks.feishu.cn/wiki/QhnBwQ3LViOmDUkxFIccrdC3nc8)。

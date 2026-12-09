@@ -1,10 +1,28 @@
-# PNL teleoperation
+# Noitom PN-Link teleoperation
 
 [English](pnl.md) · [中文](pnl.zh.md) · [Documentation](index.md)
 
 Complete [installation](installation.md) and [resource download](resources.md), then try simulation before hardware deployment. Run commands from the repository root.
 
-Install the separate [Noitom SDK](noitom_sdk.md). PNL uses terminal controls and does not require Pico controllers.
+Install the separate [Noitom SDK](noitom_sdk.md). PN-Link uses terminal controls and does not require Pico controllers.
+
+## Put on PN-Link
+
+Check sensor placement against the front, side and back views before starting Axis Studio calibration.
+
+| Front | Side | Back |
+| --- | --- | --- |
+| ![Front](_static/teleoperation/pn-link-front.jpg) | ![Side](_static/teleoperation/pn-link-side.jpg) | ![Back](_static/teleoperation/pn-link-back.jpg) |
+
+1. With the arms extended, align the sensors on the back of the hand, wrist and upper arm in a straight, level line. When standing naturally, these sensors and the outer-thigh sensor should lie in the same vertical plane.
+2. Align the back and waist sensors vertically.
+3. Place the shin sensors slightly toward the inside of each leg, at equal heights when standing naturally.
+
+**Do not change sensor placement casually. Misalignment affects calibration and teleoperation; recalibrate after a sensor moves.**
+
+| Arm, back and waist alignment | Shin sensor placement |
+| --- | --- |
+| ![Arm, back and waist alignment](_static/teleoperation/pn-link-arm-alignment.png) | ![Shin sensor placement](_static/teleoperation/pn-link-shins.png) |
 
 ## Axis Studio BVH broadcast settings
 
@@ -16,14 +34,36 @@ In Axis Studio, open **Settings → BVH Data Broadcast**, enable skeleton output
 | Displacement | **Enabled** |
 | Protocol | **UDP** |
 | Local IP | The Axis Studio computer's network address that can reach the receiving host |
-| Target IP | The host running PNL calibration and teleoperation: the simulation PC or the robot's controller host |
+| Target IP | The host running PN-Link calibration and teleoperation: the simulation PC or the robot's controller host |
 | Target port | **7012** |
 
 Keep only the intended receiver in the target-address list for this session. Use the actual addresses on your network.
 
 ## Calibrate the current operator
 
-Before each PNL teleoperation session, stop any existing session and calibrate the operator in Axis Studio. Check its Avatar before capturing the repository's operator calibration.
+Before each PN-Link teleoperation session, stop any existing session and calibrate the operator in Axis Studio. Check its Avatar before capturing the repository's operator calibration.
+
+### Static and dynamic calibration in Axis Studio
+
+Complete device calibration in Axis Studio before capturing the Anchor operator profile below.
+
+1. **Static calibration:** stand naturally or sit as prompted by the software. Remain still until this stage finishes.
+2. **Dynamic calibration:** follow the virtual character through the prompted movements. The table shows the tutorial sequence; follow the prompts in your installed software.
+
+![Static calibration: standing or seated](_static/teleoperation/pn-link-static.jpg)
+
+| Sequence and action | Example software prompt |
+| --- | --- |
+| 1. Join the hands in front of the waist (V-pose) | ![Join the hands in front of the waist (V-pose)](_static/teleoperation/pn-link-v-pose.jpg) |
+| 2. Join the hands in front of the chest (B-pose) | ![Join the hands in front of the chest (B-pose)](_static/teleoperation/pn-link-b-pose.jpg) |
+| 3. Make the prompted OK hand gesture (P-pose) | ![Make the prompted OK hand gesture (P-pose)](_static/teleoperation/pn-link-p-pose.jpg) |
+| 4. Extend both arms horizontally (T-pose) | ![Extend both arms horizontally (T-pose)](_static/teleoperation/pn-link-t-pose.jpg) |
+| 5. Stand naturally (A-pose) | ![Stand naturally (A-pose)](_static/teleoperation/pn-link-a-pose.jpg) |
+| 6. Walk naturally 3–4 steps forward and backward | ![Walk naturally 3–4 steps forward and backward](_static/teleoperation/pn-link-walk.jpg) |
+
+Keep the feet and legs facing forward while walking, without turning the toes inward or outward. Return to the starting position and wait for successful calibration before moving again. The calibrated Avatar should match the operator without body distortion.
+
+![Normal Avatar posture after calibration](_static/teleoperation/pn-link-calibrated.jpg)
 
 ### Required Avatar checks
 
@@ -40,6 +80,16 @@ Before each PNL teleoperation session, stop any existing session and calibrate t
 | Unstable single-knee kneeling | Have the operator kneel on one knee and check the Avatar's lower-body bone lengths. Adjust them if the grounded knee or foot floats above the floor. |
 | Unable to reach the floor when bending | Check whether the Avatar can reach the floor when the operator does. If it cannot, adjust the bone lengths in Axis Studio. |
 | Sliding feet or stumbling while walking | Check the Avatar for drift or distorted walking motion. |
+
+**If the Avatar develops twisted legs, upper-body drift or a floating body after calibration or during teleoperation, pause robot motion, check sensor placement and recalibrate. Confirm that the Avatar matches the operator, then recapture the Anchor operator profile before restarting.** The images below show abnormal examples.
+
+| Abnormal example 1 | Abnormal example 2 |
+| --- | --- |
+| ![Abnormal example 1](_static/teleoperation/pn-link-abnormal-1.jpg) | ![Abnormal example 2](_static/teleoperation/pn-link-abnormal-2.jpg) |
+
+| Abnormal example 3 | Abnormal example 4 |
+| --- | --- |
+| ![Abnormal example 3](_static/teleoperation/pn-link-abnormal-3.jpg) | ![Abnormal example 4](_static/teleoperation/pn-link-abnormal-4.jpg) |
 
 ### Stable posture for manipulation
 
@@ -61,7 +111,7 @@ Calibration does not start the controller. Each calibration overwrites `config/p
 
 ## Choose the feedback source
 
-**`reference` (default)** computes feedback against the calibrated, mapped PNL targets. **`reconstructed`** uses targets reconstructed from the motion token. Both use the same operator calibration and Axis Studio settings. To use reconstructed feedback, replace `_reference_` with `_reconstruct_` in the selected simulation or hardware script name. Stop the current session before changing feedback.
+**`reference` (default)** computes feedback against the calibrated, mapped PN-Link targets. **`reconstructed`** uses targets reconstructed from the motion token. Both use the same operator calibration and Axis Studio settings. To use reconstructed feedback, replace `_reference_` with `_reconstruct_` in the selected simulation or hardware script name. Stop the current session before changing feedback.
 
 ## Simulation deployment
 
@@ -80,7 +130,7 @@ Open the viewer in another terminal:
 ./run.sh scripts/view_sim.py
 ```
 
-Simulation automatically prepares policy standing and releases virtual support. At `READY_FOR_HYBRID`, the selected mode is Planner IDLE. Press **M** in the launch terminal to start PNL tracking; press **M** again to return to Planner. Closing the viewer does not stop the session.
+Simulation automatically prepares policy standing and releases virtual support. At `READY_FOR_HYBRID`, the selected mode is Planner IDLE. Press **M** in the launch terminal to start PN-Link tracking; press **M** again to return to Planner. Closing the viewer does not stop the session.
 
 ## Hardware deployment
 
@@ -109,7 +159,7 @@ bash scripts/real/anchor_1_release_v0_reconstruct_pnl.sh ROBOT_IFACE \
 
 Keep the same port and facing convention used during calibration. Use the matching feedback entry for validation and startup. Switching to Planner within the session retains the selected feedback source.
 
-The launcher checks calibration and body input, then waits at `READY_FOR_STAND`. Press **S / ]** to prepare policy standing and enter Planner IDLE. After confirming standing, press **M** to switch to PNL tracking. Unlike simulation, hardware waits for this explicit standing request; Enter cannot skip preparation.
+The launcher checks calibration and body input, then waits at `READY_FOR_STAND`. Press **S / ]** to prepare policy standing and enter Planner IDLE. After confirming standing, press **M** to switch to PN-Link tracking. Unlike simulation, hardware waits for this explicit standing request; Enter cannot skip preparation.
 
 ## Controls and mode switching
 
@@ -118,9 +168,11 @@ Use the launch terminal for controls in both simulation and hardware:
 | Key | Action |
 | --- | --- |
 | **S / ]** at `READY_FOR_STAND` | Prepare standing on hardware; simulation prepares it automatically |
-| **M** | Switch PNL tracking ↔ Planner |
+| **M** | Switch PN-Link tracking ↔ Planner |
 | **O** | Pause and return to policy standing |
 | **Enter** | Resume the selected mode |
 | **X / Ctrl+C** | Stop the session with damping shutdown |
 
 Planner movement keys are listed in [Planner controls](planner.md#controls). For transitions and input readiness, see [Switching modes](mode_switching.md).
+
+Wearing and Axis Studio calibration illustrations are adapted from the [Noitom teleoperation tutorial](https://dcnviwefo8ks.feishu.cn/wiki/QhnBwQ3LViOmDUkxFIccrdC3nc8).

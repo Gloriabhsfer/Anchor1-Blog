@@ -24,9 +24,9 @@
 | `--frame global\|relocate` | 仿真：`global`；真机：`relocate` | 所有输入；实时仿真示例显式使用 `relocate` |
 | `--error-source reference\|reconstructed` | `_reference_` 入口使用 `reference`；`_reconstruct_` 入口使用 `reconstructed` | 所有输入 |
 | `--validate-only` | 不启用 | 检查所选部署，不启动控制会话 |
-| `--scaler-config PATH` | 按来源选择 `config/pnl.json` 或 `config/pico.json` | PNL/Pico 操作者配置；PNL 常规流程为每次会话前重新生成默认文件 |
-| `--udp-port PORT` | `7012` | PNL 接收端口 |
-| `--facing-direction Maya\|Mujoco` | `Maya` | PNL；标定与启动须保持一致 |
+| `--scaler-config PATH` | 按来源选择 `config/pnl.json` 或 `config/pico.json` | PN-Link/Pico 操作者配置；PN-Link 常规流程为每次会话前重新生成默认文件 |
+| `--udp-port PORT` | `7012` | PN-Link 接收端口 |
+| `--facing-direction Maya\|Mujoco` | `Maya` | PN-Link；标定与启动须保持一致 |
 
 坐标含义见[坐标与标定](coordinates.zh.md)，反馈含义见[模型输入输出](deploy_models.zh.md)。更改这些设置需要重启会话。
 

@@ -24,9 +24,9 @@ Encoder 生成动作 token，Decoder 结合机器人状态与跟踪反馈输出�
 | --- | --- | --- |
 | 离线回放 | 已准备动作 | [快速开始](quickstart.zh.md) |
 | Planner | 方向与步态指令 | [Planner](planner.zh.md) |
-| PNL | 已标定的 Axis Studio 骨架流 | [PNL](pnl.zh.md) |
+| PN-Link | 已标定的 Axis Studio 骨架流 | [PN-Link](pnl.zh.md) |
 | Pico | 已标定的头显身体追踪和手柄指令 | [Pico](pico.zh.md) |
 
-PNL/Pico 快捷入口支持[同一会话内切换 Planner](mode_switching.zh.md)。Planner 生成参考，Anchor 策略跟踪；Planner 和离线回放均无需人体标定。
+PN-Link/Pico 快捷入口支持[同一会话内切换 Planner](mode_switching.zh.md)。Planner 生成参考，Anchor 策略跟踪；Planner 和离线回放均无需人体标定。
 
 研究背景：[项目页](https://www.archon.tech/research/anchor1)、[论文](https://arxiv.org/abs/2611.00193)。许可与来源见 [LICENSE](https://github.com/ArchonRobotics/anchor/blob/main/LICENSE)、[NOTICE](https://github.com/ArchonRobotics/anchor/blob/main/NOTICE) 和[模型卡](deploy_models.zh.md)。

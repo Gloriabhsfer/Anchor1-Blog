@@ -2,7 +2,7 @@
 
 [English](control_flow.md) · [中文](control_flow.zh.md) · [Documentation](index.md)
 
-This page describes the managed controller's status and local control API. For startup steps and buttons, use [Offline replay](offline_replay.md), [Planner](planner.md), [PNL](pnl.md), [Pico](pico.md) and [Switching modes](mode_switching.md).
+This page describes the managed controller's status and local control API. For startup steps and buttons, use [Offline replay](offline_replay.md), [Planner](planner.md), [PN-Link](pnl.md), [Pico](pico.md) and [Switching modes](mode_switching.md).
 
 ## Controller state and launcher prompts
 
@@ -25,7 +25,7 @@ Launcher prompts describe a separate level of the session:
 | Prompt | Meaning |
 | --- | --- |
 | `READY_FOR_STAND` | Waiting for the operator's standing request |
-| `READY_FOR_HYBRID` | PNL/Pico session has prepared standing and enabled Planner IDLE |
+| `READY_FOR_HYBRID` | PN-Link/Pico session has prepared standing and enabled Planner IDLE |
 | `SELECTING_MOTION` | Offline session is waiting for a library selection |
 | `READY_FOR_OFFLINE` | Motion is armed; waiting for an explicit playback request |
 
@@ -67,7 +67,7 @@ Commands contain `v`, `action`, `id`, `controller_session`, `revision` and `stat
 
 | Action | Effect / applicability |
 | --- | --- |
-| `prepare` | Prepare policy standing; a hybrid PNL/Pico session then enters Planner IDLE |
+| `prepare` | Prepare policy standing; a hybrid PN-Link/Pico session then enters Planner IDLE |
 | `start` | Start or resume the selected input |
 | `pause` | Cancel input tracking and return to standing once the policy is active |
 | `eof` | End the current replay input and return to standing |

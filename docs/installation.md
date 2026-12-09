@@ -59,7 +59,7 @@ The default simulation and offline replay use **MuJoCo**, included in the deploy
 | --- | --- |
 | Prepared offline replay | None beyond the deployment environment; no operator calibration |
 | Planner | Planner archive and target engine acceptance; no operator calibration |
-| PNL | [Noitom SDK](noitom_sdk.md), Axis Studio and [live calibration](pnl.md) |
+| PN-Link | [Noitom SDK](noitom_sdk.md), Axis Studio and [live calibration](pnl.md) |
 | Pico | Platform-matching XRoboToolkit receiver and bindings, headset setup and [live calibration](pico.md) |
 
 ## Optional features
