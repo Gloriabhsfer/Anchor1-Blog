@@ -38,6 +38,20 @@
 
 数据集元数据记录关节名、顺序、单位、模型身份与反馈来源。原始／限幅动作使用模型顺序，实测关节状态与最终关节目标使用硬件顺序。模型的缩放与映射见[模型输入输出](deploy_models.zh.md)。
 
+## 先确定回放需要的动作表示
+
+完整流程见[数采示例与两条适配路线](data_collection.zh.md#两条数采与-replay-适配路线)。目前核心合同保存 token 与模型观测，没有保存完整 H′；现有 `replay_lerobot.py` 同时校验 Encoder 和 Decoder，不是通用 token 播放器。
+
+| 适配目标 | 建议的数据合同 | 需要补齐的接口 |
+| --- | --- | --- |
+| 使用输入 H′ 重新运行 Encoder | 连续五点位置、WXYZ 朝向及时间；保留标定、坐标、模型与 episode 定义 | 从映射后的输入生产者采集 H′，回放时组装目标窗口；或按 episode 导出符合现有格式的 H′ NPZ |
+| 使用 token 进行重建反馈回放 | token64、模型身份、时间与 episode；数值复现还保留完整 decoder 输入和输出 | 独立 token reader/player，`reconstructed=0`，正确提供状态历史与其余输入；不用现有 Encoder 一致性检查作为任意 token 的验收条件 |
+| 同时支持两种用途 | 同拍保存 H′、token、本体状态与策略诊断 | 明确源采样与控制拍的对应关系，分别检查 H′ 转换、token 数值与回放结果 |
+
+使用 `record_pico.py --extension` 添加 H′ 时，可在自己的适配器中约定 `observation.extension.hprime_position`（15维）和 `observation.extension.hprime_quaternion`（20维），再配套有效位、源时间戳和时钟定义。**这些是建议字段名，当前示例不会自动生成。**按五点顺序逐点展平；在 metadata 写明单位、WXYZ、坐标系、标定身份与采样规则。数据应来自有 tick/时间映射的输入缓存或侧车；`SampleContext` 只提供对齐上下文，不提供 H′ 本身。缺失可选 H′ 按下文有效位规则处理，H′ 回放只使用有效的连续片段。
+
+保留已有 `action` 的64维 token 语义。不要把 H′ 塞进同名列，也不要把自定义 H′/token 最小数据集标成 `anchor_pico_collection_v1`。使用 `LocalDatasetWriter` 建立自定义 schema 时，写明自己的版本和回放器要求；只有保留完整核心合同的数据才能交给现有检查器与数值 replay。
+
 ## 数据目录与读取
 
 | 路径 | 内容 |
@@ -194,6 +208,9 @@ PYCODE
 ```text
 先阅读 AGENTS.md 和 docs/integration.zh.md，使用现有数采 API 完成适配。
 接入方式：扩展现有 S0 录制 / 自定义 writer / 自定义存储。
+动作表示：H′ 输入路线 / token 重建路线 / 两者都保留。
+回放目标：录制输入数值复现 / 新的闭环仿真；明确反馈来源。
+现有脚本边界：H′ 转换和纯 token 播放需另行适配，不虚构命令参数。
 数据来源与读取方式：填写设备 SDK、消息接口或已有缓存。
 字段定义：名称、dtype、维度、单位、关节顺序与坐标系。
 时钟与有效性：时间戳来源、clock_id、允许延迟、缺失与复用规则。

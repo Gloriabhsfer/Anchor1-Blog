@@ -12,7 +12,7 @@ Isaac/MuJoCo 离线回放的新旧模型数采请使用 [sim2sim 的 LeRobot 入
 
 `scripts/record_pico.py` 是独立、只订阅数据的采集器。它不启动控制器、不发送机器人命令，也不依赖 WebUI、相机服务、灵巧手 SDK 或外部训练仓。数据为本地 LeRobot **v2.1**；代码固定在原仓库指定的官方 commit `a445d9c9da6bea99a8972daa4fe1fdd053d711d2`，使用独立 `.venv_collect`。随包仅保留15个官方 Python 模块、完整 LICENSE 与数据卡模板，共17个上游文件，不包含策略模型或训练器。
 
-本轮保存机器人本体状态和同一次推理的 64维 token、decoder 输入与输出。Pico 的贡献保存在实际使用的 sparse 参考与 token 中；不保存原始 Pico 24关节骨架；本版本仅支持数值向量，不提供相机、图像、视频或灵巧手采集功能。本文描述接口与操作方式，不表示真实 Pico、DDS/GPU 闭环或新增硬件已验收。
+当前示例保存机器人本体状态和同一次推理的 64维 token、decoder 输入与输出。Pico 的贡献保存在实际使用的 sparse 参考与 token 中；**不保存原始 Pico 24关节骨架，也不保存可独立重新编码的完整 H′ 轨迹**。`observation.sparse` 是组装后的模型观测，不能直接当作 `hprime.npz`；本版本仅支持数值向量，不提供相机、图像、视频或灵巧手采集功能。本文描述接口与操作方式，不表示真实 Pico、DDS/GPU 闭环或新增硬件已验收。
 
 **反馈模式由控制器启动命令选择。**使用 [Pico 指南](pico.zh.md)中的 `_reference_`（默认）或 `_reconstruct_` 入口；采集器保存控制器实际使用的 `error_source`，自身不切换反馈模式。离线数值回放使用 `--error-source reference` 或 `--error-source reconstructed`，再由采集器读取生成的数据。
 
@@ -56,12 +56,13 @@ bash scripts/setup_collection.sh
 
 Ctrl+C（SIGINT）或 SIGTERM 请求正常退出；正在进行的保存不会被信号打断，程序会等其完成并保存当前有效片段后退出。发生错误时尽量保存此前已验证的行，进程返回非零；已保存片段不等于整次运行通过。未收到任何有效行时也返回非零。检查 `meta/collection_report.json` 中的 `passed`、`termination`、`rejected` 和 episode 结束原因。
 
-## 离线使用同一采集入口
+## 示例一：采集控制拍快照（现有脚本）
 
 从发布包的验证 H′ 轨迹生成模拟器采集流，再用独立采集环境转为数据集。若使用自己的轨迹，按[离线回放指南](offline_replay.zh.md)准备 H′ 文件并替换输入。每次运行使用新的输出目录及 JSONL 文件：
 
 ```bash
 ./run.sh scripts/sim2sim.py data/offline/anchor_1_release_v0/04_squat/hprime.npz \
+  --error-source reference \
   --output reports/runs/collection_source \
   --collection-stream reports/runs/collection_source/collection_stream.jsonl
 
@@ -81,7 +82,7 @@ JSONL 每行是 `{"topic":"robot_config|g1_debug","data":{...}}`，包含配置�
   --report reports/pico_collection.json
 ```
 
-## 从 LeRobot 数据重新运行模型
+## 示例二：回放录制输入并校验模型（现有脚本）
 
 采集完整数据并通过上述检查后，可以逐行回放已保存的模型输入：
 
@@ -96,6 +97,38 @@ JSONL 每行是 `{"topic":"robot_config|g1_debug","data":{...}}`，包含配置�
 结果写入 `replay.json` 和 `predictions.npz`。输出目录必须不存在，校验失败返回非零。
 这是复用录制本体状态的逐拍推理回放，不启动控制器，也不代表重新闭环仿真或硬件验证。
 下面仅含两列的合成格式例子缺少完整 decoder 上下文，不能用于该回放。
+
+这个 replay **同时执行两项检查**：先将录制 token 与其余录制输入送入 Decoder，再用 `[0, 0, 0] + observation.sparse` 运行 Encoder，比较重新编码的 token 与录制 token，容差为 `atol=1e-4, rtol=0`。它没有从 H′ 重新组装观测，也没有纯 token 回放开关；即使录制时选择 `reconstructed`，仍会执行 Encoder 一致性检查。由其他策略生成、不能被所存 sparse 重新编码得到的 token，不适用这个原样示例。
+
+`record_pico.py --replay` 只是把 JSONL 转成 LeRobot；`examples/replay_lerobot.py` 才会运行模型。后者只接受完整的 `anchor_pico_collection_v1`，不直接接受另一套 `anchor_sim2sim_collection_v1` 数据。
+
+## 两条数采与 replay 适配路线
+
+**下面是用户或 agent 的适配建议，不是现有脚本已经实现的两种新选项。**建议以回放需要的动作表示来选择保存内容，并保留上面完整的控制拍快照用于诊断。
+
+| 路线 | 采集时保留的动作表示 | 回放数据流 | 反馈选择 |
+| --- | --- | --- | --- |
+| 输入路线：重新运行 Encoder | 标定、缩放和映射后的 H′ 目标轨迹；token 可作为对照 | H′ → 观测组装 → Encoder → token → Decoder | 按输入目标跟踪时用 `reference=1`；也可显式选择重建反馈 |
+| 重建路线：复用 token | 实际送入 Decoder 的 64维 token | 录制 token → Decoder 内部重建目标 → 动作 | `reconstructed=0` |
+
+`reference/reconstructed` 是 **Decoder 的反馈目标来源**，与“是否运行 Encoder”不是同一个开关。当前 `_reconstruct_` 遥操入口仍从 Pico/PN-Link/H′ 运行 Encoder 得到 token；仅切换入口不会自动变成纯 token 数据集或 token 播放器。
+
+### 输入路线：采集 H′，回放时重新编码
+
+1. **采集点放在人体标定、缩放和映射之后，模型观测组装之前。**保留连续 H′ 目标轨迹、原始采样时间和与控制拍的对应关系。五点顺序为骨盆、左手、右手、左脚、右脚；至少保存位置（每帧 5×3，米）与归一化 WXYZ 四元数（每帧 5×4）。归档坐标定义、`global/relocate`、标定与映射配置及其身份，避免回放时再次缩放。需要完整 H′ 骨架供其他任务使用时，另存骨架与关节定义。
+2. **LeRobot 的新增 H′ 列需要自行适配。**可通过数值扩展保存五点向量，或同步保存 H′ 侧车文件；当前 `SampleContext` 不携带 H′，适配器需要从输入生产者取得同次录制的目标与时间映射。不要从 `observation.sparse` 的 324维或 `reconstructed_near` 的 180维直接改名、reshape 得到 H′。
+3. **回放时重新组装四帧目标窗口和 327维 Encoder 输入。**H′ 本身不是 Encoder 的直接张量输入。使用对应版本的坐标变换、窗口采样、边界处理和 term-major 布局，生成新 token；在 `reference` 模式下，同次组装的参考块也传给 Decoder。若复现原拍，使用录制机器人状态与历史；若进行新的闭环仿真，使用新仿真的状态与动作历史。
+4. **现有 H′ 播放入口可复用，但 LeRobot → H′ 转换器尚需自行实现。**转换后的 `hprime.npz` 必须包含 `position[N,5,3]`、`quaternion[N,5,4]`（WXYZ）和 `fps=50`，且符合[离线回放](offline_replay.zh.md)的坐标约定。按 episode 导出，不跨缺失段拼接；非 50 Hz 源数据须有明确的重采样策略及记录。可替换示例一的 H′ 输入运行仿真，但这不是现有 LeRobot replay 自动完成的功能。
+
+### 重建路线：采集 token，回放时使用重建目标
+
+1. **采集实际 decoder 输入的 token64。**现有 `action` 与 `action.motion_token` 已保存此值；它不是29维电机动作，也不是180维重建目标。保留对应模型与合同 SHA、控制拍、时间和 episode 信息。
+2. **编写独立的 token replay 适配器，跳过重新编码。**将录制 token 放入 Decoder 输入 `[0:64]`，将反馈来源设为 `reconstructed=0`；仍须提供正确的930维机器人状态／动作历史，并满足完整1319维输入合同。当前接口保留324维 sparse 槽；复现录制输入时保留原值，不要未经合同与模型验证就删除它或假定可任意填零。只有 token 的文件不是可直接调用 Decoder 的完整输入。
+3. **区分数值复现与闭环回放。**复现同一拍使用录制 raw930，并与同为 `reconstructed` 的录制输出比较；新的仿真或控制必须使用当前机器人状态和已执行动作更新历史。把 `reference` 录制的来源位改为0，是一次新的重建模式推理，不能再要求输出与原 `reference` 动作一致。
+4. **验证独立记录结果。**对照 token、来源位和张量布局，再比较重建目标、反馈误差和29维动作。当前 `examples/replay_lerobot.py` 的 Encoder 校验不能用于验收任意外部 token 策略；该适配器需要自己的数值检查与闭环验证。
+
+如果后续既要训练 token 策略，又要更换 Encoder 重新编码，建议**同时保存 H′ 与 token，并保留同拍本体和诊断数据**。token 与模型绑定，不能当作跨 Encoder/Decoder 版本通用的动作表示；H′ 也需要携带标定、坐标与时间定义。
+
 
 ## 无设备的数值格式示例
 

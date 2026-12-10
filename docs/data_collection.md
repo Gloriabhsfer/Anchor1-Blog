@@ -17,7 +17,7 @@ the Pico contract described below remains separate.
 
 `scripts/record_pico.py` is a standalone subscriber. It does not start the controller or send robot commands, and requires no WebUI, camera service, hand SDK, or external training repository. Datasets are local LeRobot **v2.1**, using the original repository's pinned official commit `a445d9c9da6bea99a8972daa4fe1fdd053d711d2` in a separate `.venv_collect` environment. Only 15 official Python modules, the complete LICENSE, and the dataset-card template are bundled: 17 upstream files without policy implementations or trainers.
 
-This release records robot proprioception and the 64D token, decoder input, and outputs from the same inference. Pico input is represented by the sparse reference and token actually used. Raw Pico 24-joint skeletons are not saved. This release accepts numeric vectors only and provides no camera, image, video, or dexterous-hand collection features. This document defines operation and interfaces; it does not establish live Pico, DDS/GPU closed-loop, or new hardware acceptance.
+This release records robot proprioception and the 64D token, decoder input, and outputs from the same inference. Pico input is represented by the sparse reference and token actually used. **Neither raw Pico 24-joint skeletons nor a complete H′ trajectory for independent re-encoding are saved.** `observation.sparse` is an assembled model observation, not an interchangeable `hprime.npz` recording. This release accepts numeric vectors only and provides no camera, image, video, or dexterous-hand collection features. This document defines operation and interfaces; it does not establish live Pico, DDS/GPU closed-loop, or new hardware acceptance.
 
 **Select feedback in the controller launch command.** Use the `_reference_` (default) or `_reconstruct_` entry in the [Pico guide](pico.md). The recorder stores the actual `error_source` used by the controller; it does not switch feedback modes. For offline numerical replay, choose `--error-source reference` or `--error-source reconstructed` when producing the stream, then let the recorder read it.
 
@@ -61,12 +61,13 @@ This command subscribes to controller output. It does not connect to robot DDS o
 
 Ctrl+C (SIGINT) or SIGTERM requests a clean exit. These signals do not interrupt a save already in progress: it finishes, and the current valid segment is saved before exit. On error, the recorder attempts to save previously validated rows and exits nonzero. Saved episodes do not imply the entire run passed. A run with no accepted rows also exits nonzero. Inspect `passed`, `termination`, `rejected`, and episode end reasons in `meta/collection_report.json`.
 
-## Use the same recorder offline
+## Example 1: collect policy-tick snapshots (existing script)
 
 Generate a simulator collection stream from the included Squat (04) H′ example, then convert it using the collection environment. You can substitute another prepared H′ recording. Use new output directories and JSONL files for every run:
 
 ```bash
 ./run.sh scripts/sim2sim.py data/offline/anchor_1_release_v0/04_squat/hprime.npz \
+  --error-source reference \
   --output reports/runs/collection_source \
   --collection-stream reports/runs/collection_source/collection_stream.jsonl
 
@@ -86,7 +87,7 @@ The official-dataset checker compares the preceding dataset with its source JSON
   --report reports/pico_collection.json
 ```
 
-## Replay the model from LeRobot data
+## Example 2: replay recorded inputs and check inference (existing script)
 
 After recording and verifying a full dataset, replay each saved model input:
 
@@ -103,6 +104,38 @@ outputs. It writes `replay.json` and `predictions.npz` to a new directory and ex
 on failure. This reuses recorded proprioception; it does not start a controller or prove
 a new closed-loop physics rollout or hardware acceptance. The two-column synthetic
 example below lacks the full decoder context and cannot be used for this replay.
+
+This replay **performs both checks**: it passes the recorded token and remaining recorded inputs to the Decoder, then runs the Encoder on `[0, 0, 0] + observation.sparse` and compares the resulting token with the recording, using `atol=1e-4, rtol=0`. It does not rebuild observations from H′ and has no token-only replay switch. The Encoder check also runs for recordings made with `reconstructed` feedback. Tokens produced by another policy that cannot be reproduced from the saved sparse block are outside this example's supported workflow.
+
+`record_pico.py --replay` only converts JSONL into LeRobot; `examples/replay_lerobot.py` runs the models. The latter requires the full `anchor_pico_collection_v1` schema and does not directly accept `anchor_sim2sim_collection_v1` datasets.
+
+## Two collection and replay integration routes
+
+**These are recommendations for users or agents implementing adapters, not two new options already implemented by the scripts.** Choose the recorded motion representation according to the replay you need, and retain the full policy-tick snapshots above for diagnostics.
+
+| Route | Motion representation to record | Replay flow | Feedback selection |
+| --- | --- | --- | --- |
+| Input route: run the Encoder again | Calibrated, scaled and mapped H′ target trajectories; optionally tokens for comparison | H′ → observation assembly → Encoder → token → Decoder | `reference=1` to track input targets; reconstructed feedback can also be selected explicitly |
+| Reconstruction route: reuse tokens | The actual 64D token supplied to the Decoder | Recorded token → target reconstruction inside Decoder → action | `reconstructed=0` |
+
+`reference/reconstructed` selects the **Decoder's feedback targets**, independently of whether the Encoder runs. The existing `_reconstruct_` teleoperation entry still encodes Pico/PN-Link/H′ input into tokens. Changing that entry alone does not create a token-only dataset or player.
+
+### Input route: record H′ and re-encode during replay
+
+1. **Capture after human calibration, scaling and mapping, before model observation assembly.** Keep a continuous H′ target track, original sample times and their mapping to policy ticks. The five-point order is pelvis, left hand, right hand, left foot, right foot. At minimum, save positions (5×3 per frame, metres) and normalized WXYZ quaternions (5×4 per frame). Archive coordinate definitions, `global/relocate`, calibration and mapping configuration and their identities; do not scale prepared H′ again. If other tasks need the full H′ skeleton, save it separately with joint definitions.
+2. **Adding H′ columns to LeRobot requires an adapter.** Use numeric extensions for five-point vectors, or a synchronized H′ sidecar. The current `SampleContext` does not contain H′: obtain targets and time mappings from the input producer for the same recording. Neither the 324D `observation.sparse` nor the 180D `reconstructed_near` can simply be renamed or reshaped into H′.
+3. **Rebuild the four-frame target window and 327D Encoder input during replay.** H′ is not the Encoder's direct tensor input. Use the matching coordinate transforms, window sampling, boundary handling and term-major layout to produce new tokens. With `reference` feedback, pass the reference block from the same assembly to the Decoder. Use recorded robot state/history to reproduce a recorded tick, or fresh simulator state/action history for a new closed-loop rollout.
+4. **Reuse the existing H′ player after implementing a LeRobot → H′ converter.** Its `hprime.npz` output must contain `position[N,5,3]`, `quaternion[N,5,4]` (WXYZ) and `fps=50`, following the [offline playback](offline_replay.md) coordinate conventions. Export per episode without joining across gaps. Non-50 Hz sources need an explicit, recorded resampling policy. The exported H′ can replace Example 1's simulation input; the current LeRobot replay does not perform this conversion automatically.
+
+### Reconstruction route: record tokens and replay reconstructed targets
+
+1. **Record the actual decoder-input token64.** Existing `action` and `action.motion_token` already contain it. This is neither the 29D motor action nor the 180D reconstructed targets. Retain model and contract hashes, policy ticks, timestamps and episode boundaries.
+2. **Implement a separate token replay adapter that skips re-encoding.** Insert recorded tokens into Decoder input `[0:64]` and select `reconstructed=0`. Supply the correct 930D robot state/action history and satisfy the complete 1319D input contract. The interface still contains a 324D sparse slot: retain its recorded values when reproducing recorded inputs. Do not remove it or assume arbitrary zeros are valid without checking the contract and model. A token-only file is not a complete Decoder input.
+3. **Separate numerical reproduction from closed-loop replay.** Reproducing a tick uses recorded raw930 and compares against outputs recorded with the same `reconstructed` source. A new simulation or controller must update history from current robot state and executed actions. Changing a `reference` recording's source bit to 0 is a new reconstructed-feedback inference; its outputs need not equal the original `reference` actions.
+4. **Validate the adapter separately.** Check tokens, source bits and tensor layout, then reconstructed targets, feedback errors and 29D actions. The Encoder check in the current `examples/replay_lerobot.py` cannot validate arbitrary externally generated tokens. A custom token adapter needs its own numerical checks and closed-loop validation.
+
+If you need both token-policy training and future re-encoding with another Encoder, **save H′ and tokens together with same-tick proprioception and diagnostics**. Tokens are tied to the model, not a universal motion representation across Encoder/Decoder versions. H′ also needs calibration, coordinate and timing metadata.
+
 
 ## Numeric format example without devices
 
