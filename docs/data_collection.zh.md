@@ -14,7 +14,7 @@ Isaac/MuJoCo 离线回放的新旧模型数采请使用 [sim2sim 的 LeRobot 入
 
 当前示例保存机器人本体状态和同一次推理的 64维 token、decoder 输入与输出。Pico 的贡献保存在实际使用的 sparse 参考与 token 中；**不保存原始 Pico 24关节骨架，也不保存可独立重新编码的完整 H′ 轨迹**。`observation.sparse` 是组装后的模型观测，不能直接当作 `hprime.npz`；本版本仅支持数值向量，不提供相机、图像、视频或灵巧手采集功能。本文描述接口与操作方式，不表示真实 Pico、DDS/GPU 闭环或新增硬件已验收。
 
-**反馈模式由控制器启动命令选择。**使用 [Pico 指南](pico.zh.md)中的 `_reference_`（默认）或 `_reconstruct_` 入口；采集器保存控制器实际使用的 `error_source`，自身不切换反馈模式。离线数值回放使用 `--error-source reference` 或 `--error-source reconstructed`，再由采集器读取生成的数据。
+**反馈模式由控制器启动命令选择。** 使用 [Pico 指南](pico.zh.md)中的 `_reference_`（默认）或 `_reconstruct_` 入口；采集器保存控制器实际使用的 `error_source`，自身不切换反馈模式。离线数值回放使用 `--error-source reference` 或 `--error-source reconstructed`，再由采集器读取生成的数据。
 
 ## 安装与运行
 
@@ -104,7 +104,7 @@ JSONL 每行是 `{"topic":"robot_config|g1_debug","data":{...}}`，包含配置�
 
 ## 两条数采与 replay 适配路线
 
-**下面是用户或 agent 的适配建议，不是现有脚本已经实现的两种新选项。**建议以回放需要的动作表示来选择保存内容，并保留上面完整的控制拍快照用于诊断。
+**下面是用户或 agent 的适配建议，不是现有脚本已经实现的两种新选项。** 建议以回放需要的动作表示来选择保存内容，并保留上面完整的控制拍快照用于诊断。
 
 | 路线 | 采集时保留的动作表示 | 回放数据流 | 反馈选择 |
 | --- | --- | --- | --- |
@@ -115,17 +115,17 @@ JSONL 每行是 `{"topic":"robot_config|g1_debug","data":{...}}`，包含配置�
 
 ### 输入路线：采集 H′，回放时重新编码
 
-1. **采集点放在人体标定、缩放和映射之后，模型观测组装之前。**保留连续 H′ 目标轨迹、原始采样时间和与控制拍的对应关系。五点顺序为骨盆、左手、右手、左脚、右脚；至少保存位置（每帧 5×3，米）与归一化 WXYZ 四元数（每帧 5×4）。归档坐标定义、`global/relocate`、标定与映射配置及其身份，避免回放时再次缩放。需要完整 H′ 骨架供其他任务使用时，另存骨架与关节定义。
-2. **LeRobot 的新增 H′ 列需要自行适配。**可通过数值扩展保存五点向量，或同步保存 H′ 侧车文件；当前 `SampleContext` 不携带 H′，适配器需要从输入生产者取得同次录制的目标与时间映射。不要从 `observation.sparse` 的 324维或 `reconstructed_near` 的 180维直接改名、reshape 得到 H′。
-3. **回放时重新组装四帧目标窗口和 327维 Encoder 输入。**H′ 本身不是 Encoder 的直接张量输入。使用对应版本的坐标变换、窗口采样、边界处理和 term-major 布局，生成新 token；在 `reference` 模式下，同次组装的参考块也传给 Decoder。若复现原拍，使用录制机器人状态与历史；若进行新的闭环仿真，使用新仿真的状态与动作历史。
-4. **现有 H′ 播放入口可复用，但 LeRobot → H′ 转换器尚需自行实现。**转换后的 `hprime.npz` 必须包含 `position[N,5,3]`、`quaternion[N,5,4]`（WXYZ）和 `fps=50`，且符合[离线回放](offline_replay.zh.md)的坐标约定。按 episode 导出，不跨缺失段拼接；非 50 Hz 源数据须有明确的重采样策略及记录。可替换示例一的 H′ 输入运行仿真，但这不是现有 LeRobot replay 自动完成的功能。
+1. **采集点放在人体标定、缩放和映射之后，模型观测组装之前。** 保留连续 H′ 目标轨迹、原始采样时间和与控制拍的对应关系。五点顺序为骨盆、左手、右手、左脚、右脚；至少保存位置（每帧 5×3，米）与归一化 WXYZ 四元数（每帧 5×4）。归档坐标定义、`global/relocate`、标定与映射配置及其身份，避免回放时再次缩放。需要完整 H′ 骨架供其他任务使用时，另存骨架与关节定义。
+2. **LeRobot 的新增 H′ 列需要自行适配。** 可通过数值扩展保存五点向量，或同步保存 H′ 侧车文件；当前 `SampleContext` 不携带 H′，适配器需要从输入生产者取得同次录制的目标与时间映射。不要从 `observation.sparse` 的 324维或 `reconstructed_near` 的 180维直接改名、reshape 得到 H′。
+3. **回放时重新组装四帧目标窗口和 327维 Encoder 输入。** H′ 本身不是 Encoder 的直接张量输入。使用对应版本的坐标变换、窗口采样、边界处理和 term-major 布局，生成新 token；在 `reference` 模式下，同次组装的参考块也传给 Decoder。若复现原拍，使用录制机器人状态与历史；若进行新的闭环仿真，使用新仿真的状态与动作历史。
+4. **现有 H′ 播放入口可复用，但 LeRobot → H′ 转换器尚需自行实现。** 转换后的 `hprime.npz` 必须包含 `position[N,5,3]`、`quaternion[N,5,4]`（WXYZ）和 `fps=50`，且符合[离线回放](offline_replay.zh.md)的坐标约定。按 episode 导出，不跨缺失段拼接；非 50 Hz 源数据须有明确的重采样策略及记录。可替换示例一的 H′ 输入运行仿真，但这不是现有 LeRobot replay 自动完成的功能。
 
 ### 重建路线：采集 token，回放时使用重建目标
 
-1. **采集实际 decoder 输入的 token64。**现有 `action` 与 `action.motion_token` 已保存此值；它不是29维电机动作，也不是180维重建目标。保留对应模型与合同 SHA、控制拍、时间和 episode 信息。
-2. **编写独立的 token replay 适配器，跳过重新编码。**将录制 token 放入 Decoder 输入 `[0:64]`，将反馈来源设为 `reconstructed=0`；仍须提供正确的930维机器人状态／动作历史，并满足完整1319维输入合同。当前接口保留324维 sparse 槽；复现录制输入时保留原值，不要未经合同与模型验证就删除它或假定可任意填零。只有 token 的文件不是可直接调用 Decoder 的完整输入。
-3. **区分数值复现与闭环回放。**复现同一拍使用录制 raw930，并与同为 `reconstructed` 的录制输出比较；新的仿真或控制必须使用当前机器人状态和已执行动作更新历史。把 `reference` 录制的来源位改为0，是一次新的重建模式推理，不能再要求输出与原 `reference` 动作一致。
-4. **验证独立记录结果。**对照 token、来源位和张量布局，再比较重建目标、反馈误差和29维动作。当前 `examples/replay_lerobot.py` 的 Encoder 校验不能用于验收任意外部 token 策略；该适配器需要自己的数值检查与闭环验证。
+1. **采集实际 decoder 输入的 token64。** 现有 `action` 与 `action.motion_token` 已保存此值；它不是29维电机动作，也不是180维重建目标。保留对应模型与合同 SHA、控制拍、时间和 episode 信息。
+2. **编写独立的 token replay 适配器，跳过重新编码。** 将录制 token 放入 Decoder 输入 `[0:64]`，将反馈来源设为 `reconstructed=0`；仍须提供正确的930维机器人状态／动作历史，并满足完整1319维输入合同。当前接口保留324维 sparse 槽；复现录制输入时保留原值，不要未经合同与模型验证就删除它或假定可任意填零。只有 token 的文件不是可直接调用 Decoder 的完整输入。
+3. **区分数值复现与闭环回放。** 复现同一拍使用录制 raw930，并与同为 `reconstructed` 的录制输出比较；新的仿真或控制必须使用当前机器人状态和已执行动作更新历史。把 `reference` 录制的来源位改为0，是一次新的重建模式推理，不能再要求输出与原 `reference` 动作一致。
+4. **验证独立记录结果。** 对照 token、来源位和张量布局，再比较重建目标、反馈误差和29维动作。当前 `examples/replay_lerobot.py` 的 Encoder 校验不能用于验收任意外部 token 策略；该适配器需要自己的数值检查与闭环验证。
 
 如果后续既要训练 token 策略，又要更换 Encoder 重新编码，建议**同时保存 H′ 与 token，并保留同拍本体和诊断数据**。token 与模型绑定，不能当作跨 Encoder/Decoder 版本通用的动作表示；H′ 也需要携带标定、坐标与时间定义。
 
@@ -168,7 +168,7 @@ JSONL 每行是 `{"topic":"robot_config|g1_debug","data":{...}}`，包含配置�
 
 关节名称、两种顺序之间的映射、默认角、action scale、PD 参数与模型/FK/config SHA 均随 `robot_config` 归档。不要按列号猜关节，也不要将旧消息的 `last_action` 当作本拍 raw action。
 
-**必须按来源解释加速度，不能把不同生产者的数据直接混用。** `robot_config.producer_kind` 与 `policy_state_acceleration_semantics` 一同保存，后者记录实际定义：
+**必须按来源解释加速度，不能把不同生产者的数据直接混用。**  `robot_config.producer_kind` 与 `policy_state_acceleration_semantics` 一同保存，后者记录实际定义：
 
 | `producer_kind` | 加速度与时钟语义 |
 | --- | --- |
