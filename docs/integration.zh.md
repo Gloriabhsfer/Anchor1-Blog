@@ -48,7 +48,7 @@
 | 使用 token 进行重建反馈回放 | token64、模型身份、时间与 episode；数值复现还保留完整 decoder 输入和输出 | 独立 token reader/player，`reconstructed=0`，正确提供状态历史与其余输入；不用现有 Encoder 一致性检查作为任意 token 的验收条件 |
 | 同时支持两种用途 | 同拍保存 H′、token、本体状态与策略诊断 | 明确源采样与控制拍的对应关系，分别检查 H′ 转换、token 数值与回放结果 |
 
-使用 `record_pico.py --extension` 添加 H′ 时，可在自己的适配器中约定 `observation.extension.hprime_position`（15维）和 `observation.extension.hprime_quaternion`（20维），再配套有效位、源时间戳和时钟定义。** 这些是建议字段名，当前示例不会自动生成。** 按五点顺序逐点展平；在 metadata 写明单位、WXYZ、坐标系、标定身份与采样规则。数据应来自有 tick/时间映射的输入缓存或侧车；`SampleContext` 只提供对齐上下文，不提供 H′ 本身。缺失可选 H′ 按下文有效位规则处理，H′ 回放只使用有效的连续片段。
+使用 `record_pico.py --extension` 添加 H′ 时，可在自己的适配器中约定 `observation.extension.hprime_position`（15维）和 `observation.extension.hprime_quaternion`（20维），再配套有效位、源时间戳和时钟定义。 **这些是建议字段名，当前示例不会自动生成。** 按五点顺序逐点展平；在 metadata 写明单位、WXYZ、坐标系、标定身份与采样规则。数据应来自有 tick/时间映射的输入缓存或侧车；`SampleContext` 只提供对齐上下文，不提供 H′ 本身。缺失可选 H′ 按下文有效位规则处理，H′ 回放只使用有效的连续片段。
 
 保留已有 `action` 的64维 token 语义。不要把 H′ 塞进同名列，也不要把自定义 H′/token 最小数据集标成 `anchor_pico_collection_v1`。使用 `LocalDatasetWriter` 建立自定义 schema 时，写明自己的版本和回放器要求；只有保留完整核心合同的数据才能交给现有检查器与数值 replay。
 
